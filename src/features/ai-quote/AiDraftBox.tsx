@@ -85,7 +85,7 @@ export function AiDraftBox({
   }, [autoRun])
 
   return (
-    <Card className="border-primary/40 gap-3 p-6">
+    <Card data-tour="ai-box" className="border-primary/40 gap-3 p-6">
       <h2 className="flex items-center gap-2 font-semibold">
         <Sparkles className="text-primary size-4" /> Preencher com IA
       </h2>

@@ -871,25 +871,164 @@ describe('configurações', () => {
 })
 
 describe('planos', () => {
-  it('mostra o plano atual com uso e os três planos à venda', async () => {
+  const active = { status: 'ACTIVE', currentPeriodEnd: '2026-12-20T00:00:00.000Z', graceEndsAt: null, priceCents: 9990, pendingPlan: null }
+
+  it('põe o plano e o consumo em destaque, sem vitrine de planos na tela', async () => {
     installFakeApi()
     renderApp('/planos')
-    expect(await screen.findByText('Minha recomendação')).toBeInTheDocument()
-    expect(screen.getByText(/R\$\s*59,90/)).toBeInTheDocument()
-    expect(screen.getByText(/R\$\s*99,90/)).toBeInTheDocument()
-    expect(screen.getByText(/R\$\s*199,90/)).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Professional' })).toBeInTheDocument()
+    expect(screen.getByText('Ativo')).toBeInTheDocument()
+    expect(screen.getByText(/próxima cobrança em/)).toBeInTheDocument()
+    expect(screen.getByRole('progressbar', { name: 'Orçamentos' })).toHaveAttribute('aria-valuenow', '2')
     expect(screen.getByRole('progressbar', { name: 'Itens no catálogo' })).toHaveAttribute('aria-valuenow', '12')
-    expect(screen.getByRole('button', { name: 'Plano atual' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Alterar plano' })).toBeInTheDocument()
+    expect(screen.queryByText('Minha recomendação')).not.toBeInTheDocument()
+    expect(screen.queryByText(/R\$\s*59,90/)).not.toBeInTheDocument()
+  })
+
+  it('sinaliza consumo no limite e quase no limite', async () => {
+    installFakeApi(undefined, { plan: { quotes: { used: 100, limit: 100 }, aiDrafts: { used: 50, limit: 60 } } })
+    renderApp('/planos')
+    expect(await screen.findByText('Limite atingido')).toBeInTheDocument()
+    expect(screen.getByText(/quase no limite/)).toBeInTheDocument()
+  })
+
+  it('mostra os três planos lado a lado, com o plano atual marcado e os serviços incluídos', async () => {
+    installFakeApi()
+    renderApp('/planos')
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getAllByRole('listitem', { name: /Start|Professional|Business/ }).length).toBeGreaterThanOrEqual(3)
+    const current = dialog.getByRole('listitem', { name: 'Professional (plano atual)' })
+    expect(within(current).getByText('Plano atual', { selector: 'span' })).toBeInTheDocument()
+    expect(within(current).getByRole('button', { name: 'Plano atual' })).toBeDisabled()
+    expect(within(current).getByText('Suporte prioritário')).toBeInTheDocument()
+    expect(within(current).getByText('Até 3 usuários')).toBeInTheDocument()
+    expect(dialog.getAllByText('O que está incluído')).toHaveLength(3)
+    expect(dialog.getByText(/R\$\s*59,90/)).toBeInTheDocument()
+    expect(dialog.getByText(/R\$\s*199,90/)).toBeInTheDocument()
+  })
+
+  it('com downgrade agendado, o plano atual vira "Manter" e o agendado é sinalizado', async () => {
+    installFakeApi(undefined, { plan: { subscription: { ...active, pendingPlan: 'START' } } })
+    renderApp('/planos')
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByText('Agendado')).toBeInTheDocument()
+    expect(dialog.getByRole('button', { name: 'Manter Professional' })).toBeEnabled()
+  })
+
+  it('upgrade: lista as opções, explica quando vale e confirma', async () => {
+    const { calls } = installFakeApi()
+    renderApp('/planos')
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByRole('button', { name: 'Fazer downgrade para Start' })).toBeEnabled()
+    await userEvent.click(dialog.getByRole('button', { name: 'Fazer upgrade para Business' }))
+    expect(dialog.getByText(/valem a partir de agora/)).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Confirmar upgrade' }))
+    expect(await screen.findByText(/Upgrade concluído/)).toBeInTheDocument()
+    expect(calls.find((c) => c.path.endsWith('/subscription/change-plan'))?.body).toEqual({ plan: 'BUSINESS' })
+  })
+
+  it('downgrade: explica que só vale na renovação e agenda', async () => {
+    const { calls } = installFakeApi()
+    renderApp('/planos')
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: 'Fazer downgrade para Start' }))
+    expect(dialog.getByText(/começa na próxima renovação/)).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Confirmar downgrade' }))
+    expect(await screen.findByText(/Downgrade agendado/)).toBeInTheDocument()
+    expect(calls.find((c) => c.path.endsWith('/subscription/change-plan'))?.body).toEqual({ plan: 'START' })
+  })
+
+  it('bloqueia o downgrade quando o uso atual não cabe no plano menor', async () => {
+    installFakeApi(undefined, { plan: { users: { used: 2, limit: 3 } } })
+    renderApp('/planos')
+    await userEvent.click(await screen.findByRole('button', { name: 'Alterar plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByRole('button', { name: 'Fazer downgrade para Start' })).toBeDisabled()
+    expect(dialog.getByText(/Reduza para 1 usuário\(s\)/)).toBeInTheDocument()
+  })
+
+  it('mostra o downgrade agendado e permite manter o plano atual', async () => {
+    const { calls } = installFakeApi(undefined, { plan: { subscription: { ...active, pendingPlan: 'START' } } })
+    renderApp('/planos')
+    expect(await screen.findByText(/agendada para/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Manter Professional' }))
+    expect(await screen.findByText('Mudança de plano desfeita.')).toBeInTheDocument()
+    expect(calls.find((c) => c.path.endsWith('/subscription/change-plan'))?.body).toEqual({ plan: 'PROFESSIONAL' })
+  })
+
+  it('cancelar: avisa que o acesso segue até o fim do ciclo e confirma', async () => {
+    const { calls } = installFakeApi()
+    renderApp('/planos')
+    await userEvent.click(await screen.findByRole('button', { name: 'Cancelar assinatura' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByText(/acesso completo até/)).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Cancelar assinatura' }))
+    expect(await screen.findByText('Assinatura cancelada.')).toBeInTheDocument()
+    expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/subscription/cancel'))).toBe(true)
+  })
+
+  it('assinatura cancelada mostra até quando vai o acesso e some com as ações', async () => {
+    installFakeApi(undefined, { plan: { subscription: { ...active, status: 'CANCELING' } } })
+    renderApp('/planos')
+    expect(await screen.findByText('Cancelamento agendado')).toBeInTheDocument()
+    expect(screen.getByText(/Seu acesso continua até/, { exact: false })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Alterar plano' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar assinatura' })).not.toBeInTheDocument()
+  })
+
+  it('pagamento recusado avisa a carência e não deixa trocar de plano', async () => {
+    installFakeApi(undefined, { plan: { subscription: { ...active, status: 'PAST_DUE', graceEndsAt: '2099-12-27T00:00:00.000Z' } } })
+    renderApp('/planos')
+    expect(await screen.findByText('Pagamento pendente')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Alterar plano' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Cancelar assinatura' })).toBeInTheDocument()
+  })
+
+  it('funcionário vê o consumo, mas não as ações de assinatura', async () => {
+    installFakeApi()
+    const real = globalThis.fetch
+    vi.stubGlobal('fetch', async (input: RequestInfo | URL, init?: RequestInit) => {
+      if (String(input).endsWith('/auth/me')) {
+        return new Response(JSON.stringify({ user: { id: 'u1', name: 'Ana', email: 'ana@acme.com' }, memberships: [{ organizationId: 'org1', name: 'Acme', slug: 'acme', role: 'MEMBER' }] }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+      }
+      return real(input, init)
+    })
+    renderApp('/planos')
+    expect(await screen.findByRole('progressbar', { name: 'Orçamentos' })).toBeInTheDocument()
+    expect(screen.getByText(/Apenas o proprietário/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Alterar plano' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Cancelar assinatura' })).not.toBeInTheDocument()
   })
 })
 
 describe('assinatura', () => {
-  const trial = { plan: 'TRIAL', label: 'Trial', subscription: null }
+  const trial = { plan: 'TRIAL', label: 'Trial', subscription: null, daysLeft: 5, trialEndsAt: '2026-12-03T00:00:00.000Z' }
+
+  it('no teste grátis, mostra os dias restantes e abre os planos sob demanda', async () => {
+    installFakeApi(undefined, { plan: trial })
+    renderApp('/planos')
+    expect(await screen.findByText('Teste grátis')).toBeInTheDocument()
+    expect(screen.getByText(/Gratuito por mais 5 dias/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Assinar/ })).not.toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Escolher um plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByText('Recomendado')).toBeInTheDocument()
+    expect(dialog.getAllByRole('button', { name: /^Assinar/ })).toHaveLength(3)
+  })
 
   it('assinar chama o checkout e redireciona ao Mercado Pago', async () => {
     const { calls } = installFakeApi(undefined, { plan: trial })
     renderApp('/planos')
-    await userEvent.click(await screen.findByRole('button', { name: 'Assinar Professional' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Escolher um plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: 'Assinar Professional' }))
+    expect(dialog.getByText(/Você será levado ao Mercado Pago/)).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Continuar para o pagamento' }))
     await waitFor(() => expect(goTo).toHaveBeenCalledWith('https://mp.test/checkout/abc'))
     expect(calls.find((c) => c.path.endsWith('/subscription/checkout'))?.body).toEqual({ plan: 'PROFESSIONAL' })
   })
@@ -898,16 +1037,19 @@ describe('assinatura', () => {
     installFakeApi(undefined, { plan: trial })
     vi.mocked(goTo).mockClear()
     renderApp('/planos')
-    await userEvent.click(await screen.findByRole('button', { name: 'Assinar Business' }))
-    expect(await screen.findByText(/Não foi possível falar com o Mercado Pago/)).toBeInTheDocument()
+    await userEvent.click(await screen.findByRole('button', { name: 'Escolher um plano' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    await userEvent.click(dialog.getByRole('button', { name: 'Assinar Business' }))
+    await userEvent.click(dialog.getByRole('button', { name: 'Continuar para o pagamento' }))
+    expect(await dialog.findByText(/Não foi possível falar com o Mercado Pago/)).toBeInTheDocument()
     expect(goTo).not.toHaveBeenCalled()
   })
 
-  it('com assinatura ativa não oferece nova contratação', async () => {
-    installFakeApi()
+  it('trial vencido pede para assinar', async () => {
+    installFakeApi(undefined, { plan: { ...trial, expired: true, daysLeft: 0 } })
     renderApp('/planos')
-    expect(await screen.findByRole('button', { name: 'Plano atual' })).toBeDisabled()
-    expect(screen.queryByRole('button', { name: /^Assinar/ })).not.toBeInTheDocument()
+    expect(await screen.findByText('Teste encerrado')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Assinar um plano' })).toBeInTheDocument()
   })
 
   it('tela de retorno confirma quando a assinatura fica ativa', async () => {
@@ -923,22 +1065,81 @@ describe('assinatura', () => {
   })
 })
 
-describe('tour de boas-vindas', () => {
-  it('abre na primeira entrada, avança e pode ser pulado para não voltar', async () => {
+describe('tour assistido por página', () => {
+  it('abre na primeira visita, avança, e pular marca só esta página como vista', async () => {
     installFakeApi(undefined, { tour: true })
     renderApp('/')
     expect(await screen.findByText('Bem-vindo ao Orçamento na Hora')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Próximo' }))
-    expect(screen.getByText('1. Cadastre seu catálogo')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Pular tour' }))
-    expect(screen.queryByText('1. Cadastre seu catálogo')).not.toBeInTheDocument()
+    expect(screen.getByText('Menu principal')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Pular' }))
+    expect(screen.queryByText('Menu principal')).not.toBeInTheDocument()
+    expect(localStorage.getItem('page-tour-seen:u1:dashboard')).toBe('1')
+    expect(localStorage.getItem('product-tour-done:u1')).toBeNull()
+  })
+
+  it('mostra a dica da página em que o usuário está, não a do painel', async () => {
+    installFakeApi(undefined, { tour: true })
+    renderApp('/clientes')
+    expect(await screen.findByText('Cadastre seus clientes')).toBeInTheDocument()
+    expect(screen.queryByText('Bem-vindo ao Orçamento na Hora')).not.toBeInTheDocument()
+  })
+
+  it('uma página já vista não reabre sozinha', async () => {
+    installFakeApi(undefined, { tour: true })
+    localStorage.setItem('page-tour-seen:u1:clientes', '1')
+    renderApp('/clientes')
+    expect(await screen.findByRole('heading', { name: 'Clientes' })).toBeInTheDocument()
+    expect(screen.queryByText('Cadastre seus clientes')).not.toBeInTheDocument()
+  })
+
+  it('"Não mostrar dicas automáticas" desativa as próximas aberturas', async () => {
+    installFakeApi(undefined, { tour: true })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Não mostrar dicas automáticas' }))
+    expect(screen.queryByText('Bem-vindo ao Orçamento na Hora')).not.toBeInTheDocument()
     expect(localStorage.getItem('product-tour-done:u1')).toBe('1')
   })
 
-  it('o botão do cabeçalho reabre o tour', async () => {
+  it('o botão do cabeçalho reabre a dica da página atual', async () => {
     installFakeApi()
     renderApp('/')
-    await userEvent.click(await screen.findByRole('button', { name: 'Tour guiado' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajuda desta página' }))
     expect(await screen.findByText('Bem-vindo ao Orçamento na Hora')).toBeInTheDocument()
+  })
+
+  it('o último passo sugere a próxima página', async () => {
+    installFakeApi()
+    const router = renderApp('/clientes')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajuda desta página' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Próximo' }))
+    await userEvent.click(screen.getByRole('button', { name: /Criar um orçamento/ }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orcamentos/novo'))
+  })
+})
+
+describe('aviso do token do WhatsApp', () => {
+  it('avisa que o token temporário expira em 24h e abre o guia visual', async () => {
+    installFakeApi()
+    renderApp('/whatsapp')
+    expect(await screen.findByText('Use um token permanente, não o temporário')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver passo a passo visual' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByText('Copie o Phone number ID e o Account ID')).toBeInTheDocument()
+    for (let i = 0; i < 4; i++) await userEvent.click(dialog.getByRole('button', { name: 'Próximo' }))
+    expect(dialog.getByText('Gere o token com as permissões certas')).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Próximo' }))
+    expect(dialog.getByText('Copie o token e cole aqui')).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Entendi' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('com token inválido, oferece o guia para gerar um token permanente', async () => {
+    const db = makeDb()
+    db.whatsapp.connection = { phoneNumberId: '1', wabaId: '2', displayPhone: '+55', verifiedName: 'A', tokenStatus: 'INVALID' }
+    installFakeApi(db)
+    renderApp('/whatsapp')
+    await userEvent.click(await screen.findByRole('button', { name: 'Gerar token permanente' }))
+    expect(await screen.findByText('Copie o Phone number ID e o Account ID')).toBeInTheDocument()
   })
 })

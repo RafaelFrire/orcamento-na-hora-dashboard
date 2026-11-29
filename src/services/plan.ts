@@ -9,7 +9,15 @@ export interface PlanUsage {
   label: string
   /** Trial vencido: criação de orçamentos e novos usuários ficam bloqueados. */
   expired: boolean
-  subscription?: { status: SubscriptionStatus; currentPeriodEnd: string | null; graceEndsAt: string | null } | null
+  subscription?: {
+    status: SubscriptionStatus
+    currentPeriodEnd: string | null
+    graceEndsAt: string | null
+    /** Valor mensal contratado, em centavos. */
+    priceCents?: number
+    /** Downgrade agendado para a próxima renovação. */
+    pendingPlan?: Exclude<PlanKey, 'TRIAL'> | null
+  } | null
   trialEndsAt: string | null
   daysLeft: number | null
   periodStart: string
@@ -32,9 +40,16 @@ export interface PlanOffer {
   features: string[]
 }
 
+export type PlanChange = 'UPGRADE' | 'DOWNGRADE' | 'KEPT'
+
 export const planService = {
   get: () => http.get<PlanUsage>(orgPath('/plan')),
   offers: () => http.get<PlanOffer[]>('/plans'),
   /** Inicia a assinatura; devolve o link do checkout do Mercado Pago. */
   checkout: (plan: PlanOffer['key']) => http.post<{ checkoutUrl: string }>(orgPath('/subscription/checkout'), { plan }),
+  /** Upgrade vale já; downgrade fica agendado para a renovação. */
+  changePlan: (plan: PlanOffer['key']) =>
+    http.post<{ change: PlanChange; plan: PlanOffer['key']; effectiveAt: string | null }>(orgPath('/subscription/change-plan'), { plan }),
+  /** Cancela a assinatura; o acesso segue até o fim do ciclo pago. */
+  cancel: () => http.post<{ status: SubscriptionStatus; accessUntil: string | null }>(orgPath('/subscription/cancel')),
 }

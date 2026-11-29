@@ -106,7 +106,7 @@ export default function DashboardPage() {
 
       {stats.error && <Card className="mb-5"><ErrorNotice message={stats.error} onRetry={stats.reload} /></Card>}
 
-      <div className="grid grid-cols-4 gap-5">
+      <div data-tour="kpis" className="grid grid-cols-4 gap-5">
         <Kpi icon={FileText} label="Total de orçamentos" value={String(totals?.count ?? 0)} hint={`${info.hint} · sem cancelados`} />
         <Kpi icon={Wallet} label="Valor orçado" value={formatCurrency(totals?.value ?? 0)} hint="soma dos orçamentos ativos" />
         <Kpi
@@ -119,7 +119,7 @@ export default function DashboardPage() {
       </div>
 
       <div className="mt-5 grid grid-cols-3 gap-5">
-        <Card className="col-span-2 p-6">
+        <Card data-tour="evolution" className="col-span-2 p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
               <h2 className="font-semibold">Evolução de orçamentos</h2>

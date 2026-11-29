@@ -118,7 +118,7 @@ export default function QuotesPage() {
         actions={<Button asChild><Link to="/orcamentos/novo">+ Novo orçamento</Link></Button>}
       />
 
-      <Card className="gap-0 p-0">
+      <Card data-tour="list" className="gap-0 p-0">
         <div className="flex items-center gap-3 border-b p-4">
           <div className="relative flex-1">
             <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />

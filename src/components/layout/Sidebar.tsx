@@ -34,6 +34,7 @@ export function Sidebar() {
 
   return (
     <aside
+      data-tour="sidebar"
       className={cn(
         'bg-sidebar text-sidebar-foreground flex shrink-0 flex-col transition-[width] duration-200',
         collapsed ? 'w-16' : 'w-60',

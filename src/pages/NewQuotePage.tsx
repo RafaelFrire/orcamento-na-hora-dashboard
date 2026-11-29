@@ -32,7 +32,7 @@ const DOCUMENT_WARNINGS: Record<string, string> = {
 
 function SectionCard({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
   return (
-    <Card className="gap-4 p-6">
+    <Card data-tour={`quote-step-${step}`} className="gap-4 p-6">
       <h2 className="flex items-center gap-2.5 font-semibold">
         <span className="bg-primary text-primary-foreground flex size-6 items-center justify-center rounded-full text-xs">{step}</span>
         {title}
@@ -430,7 +430,7 @@ export default function NewQuotePage() {
         </div>
 
         <aside className="sticky top-0">
-          <Card className="border-primary/40 gap-4 p-6">
+          <Card data-tour="quote-summary" className="border-primary/40 gap-4 p-6">
             <div>
               <p className="text-muted-foreground text-xs">Orçamento</p>
               <p className="font-semibold">Numeração automática ao gerar</p>
