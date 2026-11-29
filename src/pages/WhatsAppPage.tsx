@@ -12,18 +12,14 @@ import { Field } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast'
 import { useAuth } from '@/contexts/AuthContext'
+import { META_LINKS } from '@/features/whatsapp/metaLinks'
+import { TokenGuideModal } from '@/features/whatsapp/TokenGuideModal'
 import { errorMessage, useApi } from '@/hooks/useApi'
 import { maskDigits } from '@/lib/format'
 import { API_URL, ApiError } from '@/services/api'
 import { whatsappService } from '@/services/whatsapp'
 
 const blank = { phoneNumberId: '', wabaId: '', accessToken: '' }
-
-const META_LINKS = {
-  apps: 'https://developers.facebook.com/apps',
-  manager: 'https://business.facebook.com/wa/manage/home',
-  systemUsers: 'https://business.facebook.com/settings/system-users',
-}
 
 function GuideLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -37,10 +33,27 @@ function StepNumber({ n }: { n: number }) {
   return <span className="bg-primary text-primary-foreground flex size-6 shrink-0 items-center justify-center rounded-full text-xs font-semibold">{n}</span>
 }
 
+/** Aviso: o token temporário da Meta expira em 24h e derruba a conexão. */
+function TokenNotice({ onOpenGuide }: { onOpenGuide: () => void }) {
+  return (
+    <div data-tour="wa-token-warning" role="note" className="bg-warning/15 flex max-w-xl items-start gap-3 rounded-md border border-orange-300/60 p-4 text-sm">
+      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-orange-600" aria-hidden />
+      <div className="space-y-2">
+        <p className="font-semibold">Use um token permanente, não o temporário</p>
+        <p className="text-muted-foreground">
+          O token que aparece em <em>Configuração da API</em> expira em <strong>24 horas</strong>. Quando isso acontece, o WhatsApp para de enviar e receber mensagens e você precisa
+          reconectar. Para evitar, gere o token por um <strong>Usuário do sistema</strong>, que não expira.
+        </p>
+        <Button type="button" size="sm" variant="outline" onClick={onOpenGuide}>Ver passo a passo visual</Button>
+      </div>
+    </div>
+  )
+}
+
 /** Passo a passo para o cliente conseguir os 3 dados sozinho. Sempre visível; os links abrem a Meta em outra aba. */
 function ConnectGuide() {
   return (
-    <details aria-label="Como conectar" className="bg-muted/40 group max-w-xl rounded-md border p-5 text-sm">
+    <details aria-label="Como conectar" data-tour="wa-guide" className="bg-muted/40 group max-w-xl rounded-md border p-5 text-sm">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">
         <span>Como conseguir os dados (leva uns 10 minutos)</span>
         <ChevronDown className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden />
@@ -106,6 +119,7 @@ export default function WhatsAppPage() {
   const [saving, setSaving] = useState(false)
   const [editing, setEditing] = useState(false)
   const [confirm, setConfirm] = useState(false)
+  const [guideOpen, setGuideOpen] = useState(false)
 
   const connected = connection?.connected === true && !editing
   const webhookUrl = `${API_URL || window.location.origin}${connection?.webhook.path ?? '/api/webhooks/whatsapp'}`
@@ -174,7 +188,10 @@ export default function WhatsAppPage() {
                 </span>
               </span>
               {canEdit ? (
-                <Button size="sm" variant="destructive" onClick={() => setEditing(true)}>Atualizar credenciais</Button>
+                <span className="flex gap-2">
+                  <Button size="sm" variant="outline" onClick={() => setGuideOpen(true)}>Gerar token permanente</Button>
+                  <Button size="sm" variant="destructive" onClick={() => setEditing(true)}>Atualizar credenciais</Button>
+                </span>
               ) : (
                 <span>Peça a um proprietário ou administrador para atualizar.</span>
               )}
@@ -216,8 +233,9 @@ export default function WhatsAppPage() {
             <p className="text-muted-foreground text-sm">Peça a um proprietário ou administrador para conectar o WhatsApp.</p>
           ) : (
             <>
+            <TokenNotice onOpenGuide={() => setGuideOpen(true)} />
             <ConnectGuide />
-            <form onSubmit={submit} noValidate className="max-w-xl space-y-4">
+            <form onSubmit={submit} noValidate data-tour="wa-form" className="max-w-xl space-y-4">
               {errors.form && <div role="alert" className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-sm">{errors.form}</div>}
               <Field label="Phone number ID" htmlFor="wa-phone" error={errors.phoneNumberId}>
                 <Input id="wa-phone" inputMode="numeric" value={form.phoneNumberId} onChange={(e) => setForm({ ...form, phoneNumberId: e.target.value })} />
@@ -239,7 +257,7 @@ export default function WhatsAppPage() {
       )}
 
       {connection && (
-        <Card className="mt-5 gap-3 p-6">
+        <Card data-tour="wa-webhook" className="mt-5 gap-3 p-6">
           <h2 className="flex items-center gap-2 font-semibold"><Info className="text-primary size-4" /> Webhook na Meta</h2>
           <p className="text-muted-foreground text-sm">
             No painel do app (WhatsApp &gt; Configuração), cadastre o webhook abaixo, informe o mesmo token de verificação do servidor
@@ -254,6 +272,8 @@ export default function WhatsAppPage() {
           </dl>
         </Card>
       )}
+
+      <TokenGuideModal open={guideOpen} onOpenChange={setGuideOpen} />
 
       <ConfirmDialog
         open={confirm}

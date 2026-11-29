@@ -923,22 +923,81 @@ describe('assinatura', () => {
   })
 })
 
-describe('tour de boas-vindas', () => {
-  it('abre na primeira entrada, avança e pode ser pulado para não voltar', async () => {
+describe('tour assistido por página', () => {
+  it('abre na primeira visita, avança, e pular marca só esta página como vista', async () => {
     installFakeApi(undefined, { tour: true })
     renderApp('/')
     expect(await screen.findByText('Bem-vindo ao Orçamento na Hora')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Próximo' }))
-    expect(screen.getByText('1. Cadastre seu catálogo')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Pular tour' }))
-    expect(screen.queryByText('1. Cadastre seu catálogo')).not.toBeInTheDocument()
+    expect(screen.getByText('Menu principal')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Pular' }))
+    expect(screen.queryByText('Menu principal')).not.toBeInTheDocument()
+    expect(localStorage.getItem('page-tour-seen:u1:dashboard')).toBe('1')
+    expect(localStorage.getItem('product-tour-done:u1')).toBeNull()
+  })
+
+  it('mostra a dica da página em que o usuário está, não a do painel', async () => {
+    installFakeApi(undefined, { tour: true })
+    renderApp('/clientes')
+    expect(await screen.findByText('Cadastre seus clientes')).toBeInTheDocument()
+    expect(screen.queryByText('Bem-vindo ao Orçamento na Hora')).not.toBeInTheDocument()
+  })
+
+  it('uma página já vista não reabre sozinha', async () => {
+    installFakeApi(undefined, { tour: true })
+    localStorage.setItem('page-tour-seen:u1:clientes', '1')
+    renderApp('/clientes')
+    expect(await screen.findByRole('heading', { name: 'Clientes' })).toBeInTheDocument()
+    expect(screen.queryByText('Cadastre seus clientes')).not.toBeInTheDocument()
+  })
+
+  it('"Não mostrar dicas automáticas" desativa as próximas aberturas', async () => {
+    installFakeApi(undefined, { tour: true })
+    renderApp('/')
+    await userEvent.click(await screen.findByRole('button', { name: 'Não mostrar dicas automáticas' }))
+    expect(screen.queryByText('Bem-vindo ao Orçamento na Hora')).not.toBeInTheDocument()
     expect(localStorage.getItem('product-tour-done:u1')).toBe('1')
   })
 
-  it('o botão do cabeçalho reabre o tour', async () => {
+  it('o botão do cabeçalho reabre a dica da página atual', async () => {
     installFakeApi()
     renderApp('/')
-    await userEvent.click(await screen.findByRole('button', { name: 'Tour guiado' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajuda desta página' }))
     expect(await screen.findByText('Bem-vindo ao Orçamento na Hora')).toBeInTheDocument()
+  })
+
+  it('o último passo sugere a próxima página', async () => {
+    installFakeApi()
+    const router = renderApp('/clientes')
+    await userEvent.click(await screen.findByRole('button', { name: 'Ajuda desta página' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Próximo' }))
+    await userEvent.click(screen.getByRole('button', { name: /Criar um orçamento/ }))
+    await waitFor(() => expect(router.state.location.pathname).toBe('/orcamentos/novo'))
+  })
+})
+
+describe('aviso do token do WhatsApp', () => {
+  it('avisa que o token temporário expira em 24h e abre o guia visual', async () => {
+    installFakeApi()
+    renderApp('/whatsapp')
+    expect(await screen.findByText('Use um token permanente, não o temporário')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Ver passo a passo visual' }))
+    const dialog = within(await screen.findByRole('dialog'))
+    expect(dialog.getByText('Copie o Phone number ID e o Account ID')).toBeInTheDocument()
+    for (let i = 0; i < 4; i++) await userEvent.click(dialog.getByRole('button', { name: 'Próximo' }))
+    expect(dialog.getByText('Gere o token com as permissões certas')).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Próximo' }))
+    expect(dialog.getByText('Copie o token e cole aqui')).toBeInTheDocument()
+    await userEvent.click(dialog.getByRole('button', { name: 'Entendi' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('com token inválido, oferece o guia para gerar um token permanente', async () => {
+    const db = makeDb()
+    db.whatsapp.connection = { phoneNumberId: '1', wabaId: '2', displayPhone: '+55', verifiedName: 'A', tokenStatus: 'INVALID' }
+    installFakeApi(db)
+    renderApp('/whatsapp')
+    await userEvent.click(await screen.findByRole('button', { name: 'Gerar token permanente' }))
+    expect(await screen.findByText('Copie o Phone number ID e o Account ID')).toBeInTheDocument()
   })
 })

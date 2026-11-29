@@ -31,7 +31,7 @@ export default function ClientsPage() {
   return (
     <>
       <PageHeader title="Clientes" description="Encontre e gerencie sua base de clientes" actions={<Button onClick={() => setOpen(true)}>+ Novo cliente</Button>} />
-      <Card className="gap-0 p-0">
+      <Card data-tour="list" className="gap-0 p-0">
         <div className="border-b p-4">
           <div className="relative max-w-md">
             <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />

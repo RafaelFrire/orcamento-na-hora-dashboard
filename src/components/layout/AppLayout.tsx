@@ -3,10 +3,10 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom'
 
 import { ToastProvider } from '@/components/ui/toast'
 import { useAuth } from '@/contexts/AuthContext'
+import { PageTour } from '@/features/tour/PageTour'
 
 import { Header } from './Header'
 import { PlanBanner } from './PlanBanner'
-import { ProductTour } from './ProductTour'
 import { Sidebar } from './Sidebar'
 
 export function AppLayout() {
@@ -28,7 +28,7 @@ export function AppLayout() {
     <ToastProvider>
       <div className="relative flex h-screen overflow-hidden">
         <Sidebar />
-        <ProductTour />
+        <PageTour />
         <div className="flex min-w-0 flex-1 flex-col">
           <Header />
           <PlanBanner />

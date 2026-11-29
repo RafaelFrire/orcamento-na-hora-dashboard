@@ -3,10 +3,10 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Input } from '@/components/ui/input'
-import { OPEN_TOUR_EVENT } from './ProductTour'
 import { ThemeToggle } from './ThemeToggle'
 import { routeTitles } from '@/config/navigation'
 import { useAuth } from '@/contexts/AuthContext'
+import { OPEN_TOUR_EVENT } from '@/features/tour/tours'
 import { initials } from '@/lib/format'
 
 export function Header() {
@@ -50,8 +50,8 @@ export function Header() {
         <ThemeToggle />
         <button
           type="button"
-          aria-label="Tour guiado"
-          title="Rever o tour guiado"
+          aria-label="Ajuda desta página"
+          title="Ver a dica desta página"
           onClick={() => window.dispatchEvent(new Event(OPEN_TOUR_EVENT))}
           className="text-muted-foreground hover:bg-accent rounded-md p-2 transition-colors"
         >
