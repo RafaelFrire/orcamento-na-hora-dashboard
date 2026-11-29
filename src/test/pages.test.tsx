@@ -1214,3 +1214,45 @@ describe('data do serviço obrigatória no gerador', () => {
     expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/quotes'))).toBe(false)
   })
 })
+
+describe('agenda no dashboard', () => {
+  it('mostra os serviços de hoje e alterna para os próximos 7 dias', async () => {
+    const db = makeDb()
+    const q1 = db.quotes.find((q) => q.id === 'q1') as Record<string, unknown>
+    q1.scheduledAt = new Date().toISOString()
+    q1.serviceAddress = 'Rua das Palmeiras, 120'
+    const q2 = db.quotes.find((q) => q.id === 'q2') as Record<string, unknown>
+    q2.status = 'ACTIVE'
+    q2.scheduledAt = new Date(Date.now() + 3 * 86_400_000).toISOString()
+    installFakeApi(db)
+    renderApp('/')
+    const agenda = await screen.findByRole('region', { name: 'Agenda' })
+    const list = await within(agenda).findByRole('list', { name: 'Serviços agendados' })
+    expect(within(list).getByText(/Marina Costa/)).toBeInTheDocument()
+    expect(within(list).queryByText(/Carlos Pereira/)).not.toBeInTheDocument()
+
+    await userEvent.click(within(agenda).getByRole('button', { name: 'Próximos 7 dias' }))
+    await waitFor(() => expect(within(agenda).getByText(/Carlos Pereira/)).toBeInTheDocument())
+    expect(within(agenda).getByRole('link', { name: 'Abrir calendário' })).toHaveAttribute('href', '/calendario')
+  })
+
+  it('sem serviços mostra estado vazio', async () => {
+    installFakeApi()
+    renderApp('/')
+    expect(await screen.findByText('Nada agendado para hoje')).toBeInTheDocument()
+  })
+})
+
+describe('baixa da proposta pela conversa', () => {
+  it('muda a situação do orçamento do cliente direto no painel da conversa', async () => {
+    const { calls } = installFakeApi()
+    renderApp('/conversas')
+    const list = await screen.findByRole('list', { name: 'Orçamentos do cliente' })
+    const select = within(list).getByLabelText('Situação de ORC-0001')
+    expect(select).toHaveValue('PENDING')
+
+    await userEvent.selectOptions(select, 'WON')
+    expect(await screen.findByText('ORC-0001: aprovado.')).toBeInTheDocument()
+    expect(calls.filter((c) => c.method === 'PATCH' && c.path.endsWith('/quotes/q1/outcome')).pop()!.body).toEqual({ outcome: 'WON' })
+  })
+})

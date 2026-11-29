@@ -84,3 +84,15 @@ export function periodTitle(view: CalendarView, anchor: string) {
 
 /** Valor de <input type="datetime-local"> ("2026-11-30T09:00") -> ISO com fuso de São Paulo. */
 export const localInputToIso = (value: string) => `${value}:00${OFFSET}`
+
+/** Janela [from, to) a partir de um dia, com `days` dias de duração (ex.: hoje, ou os próximos 7 dias). */
+export function windowFrom(startKey: string, days: number) {
+  return { from: `${startKey}T00:00:00${OFFSET}`, to: `${addDays(startKey, days)}T00:00:00${OFFSET}` }
+}
+
+/** "Hoje", "Amanhã" ou "Sáb., 28/11". */
+export function relativeDayLabel(key: string, today: string) {
+  if (key === today) return 'Hoje'
+  if (key === addDays(today, 1)) return 'Amanhã'
+  return `${weekdayShort(key)}, ${key.slice(8, 10)}/${key.slice(5, 7)}`
+}

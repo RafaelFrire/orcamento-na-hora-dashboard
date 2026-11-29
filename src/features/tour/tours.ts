@@ -47,6 +47,11 @@ export const tours: PageTourDef[] = [
         text: 'Total de orçamentos, valor orçado, valor aprovado e clientes no período escolhido. Orçamentos cancelados não entram na conta.',
       },
       {
+        target: '[data-tour="agenda"]',
+        title: 'Sua agenda',
+        text: 'Os serviços de hoje ou dos próximos 7 dias, pela data informada em cada orçamento. Para ver o mês inteiro, abra o Calendário.',
+      },
+      {
         target: '[data-tour="evolution"]',
         title: 'Evolução e fechamento',
         text: 'Acompanhe a evolução ao longo do tempo. Marque quando o cliente fechar ou recusar, para a taxa de fechamento refletir a realidade.',

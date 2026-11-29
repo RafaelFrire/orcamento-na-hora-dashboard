@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { addMonths, dayKey, localInputToIso, periodTitle, rangeFor, shift, startOfWeek, timeLabel, visibleDays } from './dates'
+import { windowFrom, relativeDayLabel, addMonths, dayKey, localInputToIso, periodTitle, rangeFor, shift, startOfWeek, timeLabel, visibleDays } from './dates'
 
 describe('datas do calendário', () => {
   it('usa o dia de São Paulo, não o UTC', () => {
@@ -39,6 +39,13 @@ describe('datas do calendário', () => {
     expect(periodTitle('month', '2026-11-28')).toBe('Novembro de 2026')
     expect(periodTitle('day', '2026-11-28')).toMatch(/^Sábado, 28 de novembro de 2026$/)
     expect(periodTitle('week', '2026-11-28')).toBe('22 – 28 de nov de 2026')
+  })
+
+  it('janela a partir de hoje e rótulo relativo', () => {
+    expect(windowFrom('2026-11-28', 7)).toEqual({ from: '2026-11-28T00:00:00-03:00', to: '2026-12-05T00:00:00-03:00' })
+    expect(relativeDayLabel('2026-11-28', '2026-11-28')).toBe('Hoje')
+    expect(relativeDayLabel('2026-11-29', '2026-11-28')).toBe('Amanhã')
+    expect(relativeDayLabel('2026-12-01', '2026-11-28')).toBe('Ter, 01/12')
   })
 
   it('converte o campo de data para ISO com fuso', () => {

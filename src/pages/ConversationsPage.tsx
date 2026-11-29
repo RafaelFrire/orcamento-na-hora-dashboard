@@ -10,6 +10,7 @@ import { EmptyState, TableSkeleton } from '@/components/shared/States'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { ConfirmDialog } from '@/components/ui/dialog'
+import { Select } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { useToast } from '@/components/ui/toast'
 import { useAuth } from '@/contexts/AuthContext'
@@ -18,9 +19,11 @@ import { ATTACHMENT_ACCEPT, formatFileSize, validateAttachment } from '@/lib/att
 import { formatCurrency, formatMessageTime, formatQuoteNumber, initials } from '@/lib/format'
 import { cn } from '@/lib/utils'
 import { customersService } from '@/services/customers'
+import { QuoteStatusBadge } from '@/features/quotes/QuoteStatusBadge'
+import { outcomeLabels, outcomeOrder } from '@/features/quotes/labels'
 import { quotesService } from '@/services/quotes'
 import { isTokenInvalidError, whatsappService } from '@/services/whatsapp'
-import type { Conversation, Message } from '@/types'
+import type { Conversation, Message, Quote, QuoteOutcome } from '@/types'
 
 const displayName = (c: Conversation) => c.customer?.name ?? c.contactName ?? `+${c.waContactId}`
 
@@ -215,6 +218,17 @@ function CustomerPanel({ conversation, onChanged }: { conversation: Conversation
     [customer?.id],
   )
 
+  /** Dá baixa na proposta direto da conversa (aprovou, negou, concluiu...). */
+  async function changeOutcome(qt: Quote, outcome: QuoteOutcome) {
+    try {
+      await quotesService.setOutcome(qt.id, outcome)
+      toast(`${formatQuoteNumber(qt.number)}: ${outcomeLabels[outcome].toLowerCase()}.`)
+      quotes.reload()
+    } catch (e) {
+      toast(errorMessage(e))
+    }
+  }
+
   async function run(action: () => Promise<unknown>, done: string) {
     try {
       await action()
@@ -240,9 +254,18 @@ function CustomerPanel({ conversation, onChanged }: { conversation: Conversation
           <div>
             <p className="mb-2 font-medium">Orçamentos</p>
             {quotes.data && quotes.data.data.length === 0 && <p className="text-muted-foreground text-xs">Nenhum orçamento ainda.</p>}
-            <ul className="text-muted-foreground space-y-1 text-xs">
+            <ul className="space-y-2 text-xs" aria-label="Orçamentos do cliente">
               {quotes.data?.data.map((qt) => (
-                <li key={qt.id} className="flex justify-between"><span>{formatQuoteNumber(qt.number)}</span><span>{formatCurrency(qt.total)}</span></li>
+                <li key={qt.id} className="space-y-1">
+                  <div className="text-muted-foreground flex justify-between"><span>{formatQuoteNumber(qt.number)}</span><span>{formatCurrency(qt.total)}</span></div>
+                  {qt.status === 'CANCELED' ? (
+                    <QuoteStatusBadge quote={qt} />
+                  ) : (
+                    <Select aria-label={`Situação de ${formatQuoteNumber(qt.number)}`} className="h-8 text-xs" value={qt.outcome} onChange={(e) => changeOutcome(qt, e.target.value as QuoteOutcome)}>
+                      {outcomeOrder.map((o) => <option key={o} value={o}>{outcomeLabels[o]}</option>)}
+                    </Select>
+                  )}
+                </li>
               ))}
             </ul>
           </div>

@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
 import { useAuth } from '@/contexts/AuthContext'
+import { AgendaCard } from '@/features/calendar/AgendaCard'
 import { QuoteStatusBadge } from '@/features/quotes/QuoteStatusBadge'
 import { cancelCategoryLabels, formatPercent, periodLabels } from '@/features/quotes/labels'
 import { useApi } from '@/hooks/useApi'
@@ -117,6 +118,8 @@ export default function DashboardPage() {
         />
         <Kpi icon={Users} label="Clientes" value={String(customers.data?.pagination.total ?? 0)} hint="na sua base" />
       </div>
+
+      <AgendaCard />
 
       <div className="mt-5 grid grid-cols-3 gap-5">
         <Card data-tour="evolution" className="col-span-2 p-6">
