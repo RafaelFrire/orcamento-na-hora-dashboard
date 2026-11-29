@@ -31,6 +31,8 @@ export function PdfDocument({ template, branding: b, settings: s, data }: Props)
   const today = new Date().toLocaleDateString('pt-BR')
 
   const headerBand = style === 'corporativo' || style === 'premium'
+  const block = style === 'moderno'
+  const blockFg = readableOn(b.primary)
   const headerBg = headerBand ? b.primary : 'transparent'
   const headerFg = headerBand ? readableOn(b.primary) : '#1c1e22'
   const muted = headerBand ? tint(headerFg, 0.72) : '#6b7078'
@@ -71,10 +73,9 @@ export function PdfDocument({ template, branding: b, settings: s, data }: Props)
         style={{
           background: headerBg,
           color: headerFg,
-          padding: `${headerBand ? 34 : 40}px ${pad}px ${headerBand ? 30 : 22}px`,
+          padding: block ? `0 ${pad}px 18px` : `${headerBand ? 34 : 40}px ${pad}px ${headerBand ? 30 : 22}px`,
           borderBottom:
             style === 'premium' ? `3px solid ${b.accent}` : style === 'minimalista' ? `1px solid ${tint('#17191d', 0.14)}` : undefined,
-          borderLeft: style === 'moderno' ? `8px solid ${b.accent}` : undefined,
           display: 'flex',
           flexDirection: centered ? 'column' : 'row',
           alignItems: 'center',
@@ -83,7 +84,15 @@ export function PdfDocument({ template, branding: b, settings: s, data }: Props)
           textAlign: centered ? 'center' : 'left',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexDirection: centered ? 'column' : 'row' }}>
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'center',
+            gap: 14,
+            flexDirection: centered ? 'column' : 'row',
+            ...(block ? { background: b.primary, color: blockFg, padding: '22px 26px 20px', borderBottom: `3px solid ${b.accent}`, alignSelf: 'flex-start' } : {}),
+          }}
+        >
           {s.showLogo &&
             (b.logo ? (
               <img src={b.logo} alt="" style={{ maxHeight: 54, maxWidth: 150, objectFit: 'contain' }} />
@@ -113,7 +122,13 @@ export function PdfDocument({ template, branding: b, settings: s, data }: Props)
             {s.headerText && <div style={{ fontSize: 11.5, color: muted }}>{r(s.headerText)}</div>}
           </div>
         </div>
-        {hasCompanyLine && (
+        {block && (
+          <div style={{ textAlign: 'right', paddingTop: 22 }}>
+            <div style={{ fontSize: 30, fontWeight: 800, letterSpacing: 1.5, color: b.primary }}>ORÇAMENTO</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: '#6b7078' }}>Nº {data.quoteNumber}</div>
+          </div>
+        )}
+        {hasCompanyLine && !block && (
           <div style={{ fontSize: 10.5, lineHeight: 1.55, color: muted, textAlign: centered ? 'center' : 'right' }}>
             {companyLines.map((l) => (
               <div key={l}>{l}</div>
@@ -124,7 +139,7 @@ export function PdfDocument({ template, branding: b, settings: s, data }: Props)
 
       {/* Corpo */}
       <main style={{ flex: 1, padding: `30px ${pad}px 20px` }}>
-        <div style={{ textAlign: centered ? 'center' : 'left', marginBottom: 22 }}>
+        <div style={{ textAlign: centered ? 'center' : 'left', marginBottom: 22, display: block && template.kind === 'quote' ? 'none' : undefined }}>
           <h1
             style={{
               margin: 0,
@@ -164,6 +179,33 @@ export function PdfDocument({ template, branding: b, settings: s, data }: Props)
       </main>
 
       {/* Rodapé */}
+      {hasCompanyLine && (
+        <div
+          style={{
+            margin: `0 ${pad}px`,
+            padding: '10px 0 0',
+            borderTop: `1px solid ${tint(b.accent, 0.5)}`,
+            display: 'flex',
+            justifyContent: 'space-between',
+            gap: 16,
+            fontSize: 10,
+            color: '#4b5058',
+            textAlign: centered ? 'center' : 'left',
+          }}
+        >
+          {[
+            [b.phone, b.whatsapp && `WhatsApp ${b.whatsapp}`].filter(Boolean).join(' · '),
+            [b.email, b.website].filter(Boolean).join(' · '),
+            b.address,
+          ]
+            .filter(Boolean)
+            .map((c) => (
+              <div key={c as string} style={{ flex: 1 }}>
+                {c}
+              </div>
+            ))}
+        </div>
+      )}
       <footer
         style={{
           margin: `0 ${pad}px`,
@@ -205,21 +247,32 @@ function Section({ heading, children, accent, primary, contract }: { heading: st
 }
 
 function ClientBox({ b, data }: { b: Branding; data: SampleData }) {
+  const label: CSSProperties = { fontSize: 10, textTransform: 'uppercase', letterSpacing: 1.5, fontWeight: 700, color: b.accent, marginBottom: 4 }
+  const today = new Date().toLocaleDateString('pt-BR')
   return (
-    <div style={{ background: tint(b.accent, 0.1), borderLeft: `3px solid ${b.accent}`, borderRadius: 4, padding: '12px 16px', marginBottom: 20, fontSize: 12 }}>
-      <div style={{ fontSize: 10, textTransform: 'uppercase', letterSpacing: 1, color: '#6b7078', marginBottom: 3 }}>Cliente</div>
-      <div style={{ fontWeight: 600, fontSize: 14 }}>{data.clientName}</div>
-      <div style={{ color: '#4b5058' }}>
-        {data.clientDocument} · {data.clientAddress}
+    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 30, marginBottom: 24, fontSize: 12 }}>
+      <div>
+        <div style={label}>Cliente</div>
+        <div style={{ fontWeight: 700, fontSize: 16, color: '#17191d' }}>{data.clientName}</div>
+        <div style={{ color: '#4b5058' }}>CPF/CNPJ: {data.clientDocument}</div>
+      </div>
+      <div>
+        <div style={label}>Detalhes</div>
+        <div style={{ color: '#6b7078' }}>
+          Emissão: <b style={{ color: '#17191d' }}>{today}</b>
+        </div>
+        <div style={{ color: '#6b7078' }}>
+          Local: <b style={{ color: '#17191d' }}>{data.clientAddress}</b>
+        </div>
       </div>
     </div>
   )
 }
 
 function tableHead(b: Branding): CSSProperties {
-  const solid = b.style === 'corporativo' || b.style === 'premium'
+  const solid = b.style === 'corporativo' || b.style === 'premium' || b.style === 'moderno'
   return {
-    background: solid ? b.primary : b.style === 'moderno' ? tint(b.primary, 0.08) : 'transparent',
+    background: solid ? b.primary : b.style === 'classico' ? tint(b.primary, 0.1) : 'transparent',
     color: solid ? readableOn(b.primary) : b.primary,
     borderBottom: solid ? undefined : `1.5px solid ${b.style === 'minimalista' ? tint('#17191d', 0.25) : b.primary}`,
     fontSize: 10.5,
@@ -229,7 +282,7 @@ function tableHead(b: Branding): CSSProperties {
 }
 
 const th: CSSProperties = { padding: '9px 10px', textAlign: 'left', fontWeight: 600 }
-const td: CSSProperties = { padding: '9px 10px', borderBottom: '1px solid #ececea', verticalAlign: 'top' }
+const td: CSSProperties = { padding: '11px 10px', borderBottom: 'none', verticalAlign: 'top' }
 const right: CSSProperties = { textAlign: 'right', whiteSpace: 'nowrap' }
 
 function PriceTable({ b, data }: { b: Branding; data: SampleData }) {
@@ -278,20 +331,23 @@ function PriceGroup({ name, items, b }: { name: string; items: SampleData['items
 }
 
 function QuoteTable({ b, data, sum, short }: { b: Branding; data: SampleData; sum: ReturnType<typeof totals>; short: boolean }) {
+  const light = b.style === 'minimalista' || b.style === 'classico'
   return (
     <>
       <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 12 }}>
         <thead>
           <tr style={tableHead(b)}>
-            <th style={th}>Item</th>
+            <th style={{ ...th, width: 34, textAlign: 'center' }}>#</th>
+            <th style={th}>Descrição</th>
             <th style={{ ...th, ...right }}>Qtd.</th>
             <th style={{ ...th, ...right }}>Valor unit.</th>
-            <th style={{ ...th, ...right }}>Subtotal</th>
+            <th style={{ ...th, ...right }}>Total</th>
           </tr>
         </thead>
         <tbody>
-          {data.items.map((i) => (
-            <tr key={i.name}>
+          {data.items.map((i, n) => (
+            <tr key={i.name} style={{ background: b.style !== 'minimalista' && n % 2 === 1 ? '#f3f4f6' : undefined }}>
+              <td style={{ ...td, textAlign: 'center', color: '#6b7078' }}>{String(n + 1).padStart(2, '0')}</td>
               <td style={td}>
                 <div style={{ fontWeight: 600 }}>{i.name}</div>
                 {!short && <div style={{ fontSize: 11, color: '#6b7078' }}>{i.description}</div>}
@@ -300,7 +356,7 @@ function QuoteTable({ b, data, sum, short }: { b: Branding; data: SampleData; su
                 {i.quantity} {i.unit}
               </td>
               <td style={{ ...td, ...right }}>{brl(i.unitPrice)}</td>
-              <td style={{ ...td, ...right }}>{brl(itemTotal(i))}</td>
+              <td style={{ ...td, ...right, fontWeight: 700 }}>{brl(itemTotal(i))}</td>
             </tr>
           ))}
         </tbody>
@@ -314,9 +370,11 @@ function QuoteTable({ b, data, sum, short }: { b: Branding; data: SampleData; su
             justifyContent: 'space-between',
             marginTop: 6,
             padding: '10px 12px',
-            borderRadius: 4,
-            background: b.primary,
-            color: readableOn(b.primary),
+            borderRadius: 0,
+            background: light ? tint(b.primary, 0.1) : b.primary,
+            color: light ? b.primary : readableOn(b.primary),
+            borderTop: light ? `1.5px solid ${b.primary}` : undefined,
+            borderBottom: light ? `1.5px solid ${b.primary}` : undefined,
             fontWeight: 700,
             fontSize: 14,
           }}
