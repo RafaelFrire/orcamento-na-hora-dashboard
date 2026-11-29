@@ -155,21 +155,22 @@ describe('cancelamento e resultado do orçamento', () => {
     expect(within(dialog).getByText('Cliente errado')).toBeInTheDocument()
   })
 
-  it('marca como fechado, não fechado e volta para em aberto', async () => {
+  it('marca como aprovado, negado, aguardando resposta, concluído e volta para aberto', async () => {
     const { calls } = installFakeApi()
     renderApp('/orcamentos')
-    await openActions('ORC-0001')
-    await userEvent.click(await screen.findByRole('menuitem', { name: /Marcar como fechado/ }))
-    expect(await screen.findByText('ORC-0001: fechado.')).toBeInTheDocument()
-    expect(calls.find((c) => c.method === 'PATCH' && c.path.endsWith('/quotes/q1/outcome'))!.body).toEqual({ outcome: 'WON' })
-
-    await openActions('ORC-0001')
-    await userEvent.click(await screen.findByRole('menuitem', { name: /Marcar como não fechado/ }))
-    expect(await screen.findByText('ORC-0001: não fechado.')).toBeInTheDocument()
-
-    await openActions('ORC-0001')
-    await userEvent.click(await screen.findByRole('menuitem', { name: /Voltar para em aberto/ }))
-    expect(await screen.findByText('ORC-0001: em aberto.')).toBeInTheDocument()
+    const steps: Array<[RegExp, string, string]> = [
+      [/Marcar como aprovado/, 'ORC-0001: aprovado.', 'WON'],
+      [/Marcar como negado/, 'ORC-0001: negado.', 'LOST'],
+      [/Marcar como aguardando resposta/, 'ORC-0001: aguardando resposta.', 'AWAITING_RESPONSE'],
+      [/Marcar como concluído/, 'ORC-0001: concluído.', 'COMPLETED'],
+      [/Marcar como aberto/, 'ORC-0001: aberto.', 'PENDING'],
+    ]
+    for (const [menu, toastText, outcome] of steps) {
+      await openActions('ORC-0001')
+      await userEvent.click(await screen.findByRole('menuitem', { name: menu }))
+      expect(await screen.findByText(toastText)).toBeInTheDocument()
+      expect(calls.filter((c) => c.method === 'PATCH' && c.path.endsWith('/quotes/q1/outcome')).pop()!.body).toEqual({ outcome })
+    }
   })
 
   it('filtra a tabela por situação, inclusive cancelados', async () => {

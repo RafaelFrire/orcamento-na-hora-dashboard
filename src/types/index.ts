@@ -97,8 +97,8 @@ export interface QuoteItem {
 
 /** Cancelar não apaga: o orçamento fica registrado e sai das métricas. */
 export type QuoteStatus = 'ACTIVE' | 'CANCELED'
-/** Retorno do cliente: PENDING até o vendedor registrar fechou (WON) ou não (LOST). */
-export type QuoteOutcome = 'PENDING' | 'WON' | 'LOST'
+/** Situação comercial: aberto, aguardando resposta, aprovado (WON), negado (LOST) ou concluído (serviço feito; conta como aprovado). */
+export type QuoteOutcome = 'PENDING' | 'AWAITING_RESPONSE' | 'WON' | 'LOST' | 'COMPLETED'
 export type QuoteCancelCategory = 'WRONG_QUOTE' | 'DUPLICATE' | 'CUSTOMER_REQUEST' | 'OTHER'
 
 export type StatsPeriod = 'day' | 'week' | 'month' | 'year'

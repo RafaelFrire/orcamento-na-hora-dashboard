@@ -8,10 +8,15 @@ export const cancelCategoryLabels: Record<QuoteCancelCategory, string> = {
 }
 
 export const outcomeLabels: Record<QuoteOutcome, string> = {
-  PENDING: 'Em aberto',
-  WON: 'Fechado',
-  LOST: 'Não fechado',
+  PENDING: 'Aberto',
+  AWAITING_RESPONSE: 'Aguardando resposta',
+  WON: 'Aprovado',
+  LOST: 'Negado',
+  COMPLETED: 'Concluído',
 }
+
+/** Ordem em que as situações aparecem nos menus e filtros. */
+export const outcomeOrder: QuoteOutcome[] = ['PENDING', 'AWAITING_RESPONSE', 'WON', 'COMPLETED', 'LOST']
 
 export const periodLabels: Record<StatsPeriod, { tab: string; title: string; hint: string }> = {
   day: { tab: 'Dia', title: 'Hoje', hint: 'hoje, por hora' },

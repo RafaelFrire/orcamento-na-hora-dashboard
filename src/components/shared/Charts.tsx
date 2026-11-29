@@ -7,9 +7,9 @@ import type { StatsBucket } from '@/types'
 export type ChartMetric = 'count' | 'value'
 
 const SEGMENTS = [
-  { key: 'won', label: 'Fechados', className: 'bg-success' },
+  { key: 'won', label: 'Aprovados', className: 'bg-success' },
   { key: 'pending', label: 'Em aberto', className: 'bg-primary' },
-  { key: 'lost', label: 'Não fechados', className: 'bg-muted-foreground/35' },
+  { key: 'lost', label: 'Negados', className: 'bg-muted-foreground/35' },
 ] as const
 
 const PLOT_HEIGHT = 176
@@ -35,7 +35,7 @@ function niceMax(v: number) {
   return (n <= 1 ? 1 : n <= 2 ? 2 : n <= 5 ? 5 : 10) * pow
 }
 
-/** Barras empilhadas por resultado (fechado / em aberto / não fechado), um balde por barra. */
+/** Barras empilhadas por resultado (aprovado / em aberto / negado), um balde por barra. */
 export function EvolutionChart({ data, metric, ariaLabel }: { data: StatsBucket[]; metric: ChartMetric; ariaLabel: string }) {
   const [active, setActive] = useState<number | null>(null)
   const totalOf = (b: StatsBucket) => (metric === 'count' ? b.count : b.value)

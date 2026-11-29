@@ -38,6 +38,8 @@ const outcomeStyle = {
   PENDING: 'bg-accent text-accent-foreground',
   WON: 'bg-success/15 text-success',
   LOST: 'bg-secondary text-muted-foreground',
+  AWAITING_RESPONSE: 'bg-warning/15 text-foreground',
+  COMPLETED: 'bg-primary/15 text-primary',
 } as const
 
 function EventChip({ entry, onOpen, detailed }: { entry: CalendarEntry; onOpen: (e: CalendarEntry) => void; detailed?: boolean }) {

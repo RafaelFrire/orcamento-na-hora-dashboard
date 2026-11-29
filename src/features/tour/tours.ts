@@ -44,7 +44,7 @@ export const tours: PageTourDef[] = [
       {
         target: '[data-tour="kpis"]',
         title: 'Seus números',
-        text: 'Total de orçamentos, valor orçado, valor fechado e clientes no período escolhido. Orçamentos cancelados não entram na conta.',
+        text: 'Total de orçamentos, valor orçado, valor aprovado e clientes no período escolhido. Orçamentos cancelados não entram na conta.',
       },
       {
         target: '[data-tour="evolution"]',

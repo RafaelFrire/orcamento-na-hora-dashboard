@@ -1,11 +1,11 @@
-import { Ban, CheckCircle2, CircleDashed, Download, Eye, FileSearch, FileText, MoreHorizontal, Search, Send, XCircle } from 'lucide-react'
+import { Ban, CheckCheck, CheckCircle2, Clock, CircleDashed, Download, Eye, FileSearch, FileText, MoreHorizontal, Search, Send, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
 import { PageHeader } from '@/components/shared/PageHeader'
 import { CancelQuoteModal } from '@/features/quotes/CancelQuoteModal'
 import { QuoteStatusBadge } from '@/features/quotes/QuoteStatusBadge'
-import { cancelCategoryLabels, outcomeLabels } from '@/features/quotes/labels'
+import { cancelCategoryLabels, outcomeLabels, outcomeOrder } from '@/features/quotes/labels'
 import { SendQuoteModal } from '@/components/shared/SendQuoteModal'
 import { ErrorNotice, Pager } from '@/components/shared/Pager'
 import { EmptyState, TableSkeleton } from '@/components/shared/States'
@@ -32,10 +32,20 @@ import type { Quote, QuoteOutcome, QuoteStatus } from '@/types'
 /** Filtro "Situação" da tabela -> filtros da API. */
 const situations: Record<string, { label: string; status?: QuoteStatus; outcome?: QuoteOutcome }> = {
   all: { label: 'Todas as situações' },
-  PENDING: { label: 'Em aberto', status: 'ACTIVE', outcome: 'PENDING' },
-  WON: { label: 'Fechados', status: 'ACTIVE', outcome: 'WON' },
-  LOST: { label: 'Não fechados', status: 'ACTIVE', outcome: 'LOST' },
+  PENDING: { label: 'Abertos', status: 'ACTIVE', outcome: 'PENDING' },
+  AWAITING_RESPONSE: { label: 'Aguardando resposta', status: 'ACTIVE', outcome: 'AWAITING_RESPONSE' },
+  WON: { label: 'Aprovados', status: 'ACTIVE', outcome: 'WON' },
+  COMPLETED: { label: 'Concluídos', status: 'ACTIVE', outcome: 'COMPLETED' },
+  LOST: { label: 'Negados', status: 'ACTIVE', outcome: 'LOST' },
   CANCELED: { label: 'Cancelados', status: 'CANCELED' },
+}
+
+const outcomeIcons: Record<QuoteOutcome, React.ReactNode> = {
+  PENDING: <CircleDashed />,
+  AWAITING_RESPONSE: <Clock />,
+  WON: <CheckCircle2 />,
+  COMPLETED: <CheckCheck />,
+  LOST: <XCircle />,
 }
 
 /** Data (yyyy-MM-dd) de N dias atrás, para o filtro `from` da API. */
@@ -182,9 +192,9 @@ export default function QuotesPage() {
                             {row.status === 'ACTIVE' && (
                               <>
                                 <DropdownMenuSeparator />
-                                {row.outcome !== 'WON' && <DropdownMenuItem onSelect={() => markOutcome(row, 'WON')}><CheckCircle2 /> Marcar como fechado</DropdownMenuItem>}
-                                {row.outcome !== 'LOST' && <DropdownMenuItem onSelect={() => markOutcome(row, 'LOST')}><XCircle /> Marcar como não fechado</DropdownMenuItem>}
-                                {row.outcome !== 'PENDING' && <DropdownMenuItem onSelect={() => markOutcome(row, 'PENDING')}><CircleDashed /> Voltar para em aberto</DropdownMenuItem>}
+                                {outcomeOrder.filter((o) => o !== row.outcome).map((o) => (
+                                  <DropdownMenuItem key={o} onSelect={() => markOutcome(row, o)}>{outcomeIcons[o]} Marcar como {outcomeLabels[o].toLowerCase()}</DropdownMenuItem>
+                                ))}
                                 <DropdownMenuSeparator />
                                 <DropdownMenuItem variant="destructive" onSelect={() => setCanceling(row)}><Ban /> Cancelar orçamento</DropdownMenuItem>
                               </>
