@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   FileCog,
   CreditCard,
   FileText,
@@ -21,6 +22,7 @@ export interface NavItem {
 export const navItems: NavItem[] = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard },
   { label: 'Orçamentos', to: '/orcamentos', icon: FileText },
+  { label: 'Calendário', to: '/calendario', icon: CalendarDays },
   { label: 'Clientes', to: '/clientes', icon: Users },
   { label: 'Catálogo', to: '/catalogo', icon: Package },
   { label: 'WhatsApp', to: '/whatsapp', icon: MessageCircle },
@@ -33,6 +35,7 @@ export const navItems: NavItem[] = [
 export const routeTitles: Record<string, string> = {
   orcamentos: 'Orçamentos',
   novo: 'Novo orçamento',
+  calendario: 'Calendário',
   clientes: 'Clientes',
   catalogo: 'Catálogo',
   whatsapp: 'WhatsApp',

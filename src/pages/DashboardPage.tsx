@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
 import { useAuth } from '@/contexts/AuthContext'
+import { AgendaCard } from '@/features/calendar/AgendaCard'
 import { QuoteStatusBadge } from '@/features/quotes/QuoteStatusBadge'
 import { cancelCategoryLabels, formatPercent, periodLabels } from '@/features/quotes/labels'
 import { useApi } from '@/hooks/useApi'
@@ -111,12 +112,14 @@ export default function DashboardPage() {
         <Kpi icon={Wallet} label="Valor orçado" value={formatCurrency(totals?.value ?? 0)} hint="soma dos orçamentos ativos" />
         <Kpi
           icon={Target}
-          label="Valor fechado"
+          label="Valor aprovado"
           value={formatCurrency(totals?.wonValue ?? 0)}
           hint={data?.closeRate == null ? 'nenhum retorno de cliente registrado' : `taxa de fechamento ${formatPercent(data.closeRate)}`}
         />
         <Kpi icon={Users} label="Clientes" value={String(customers.data?.pagination.total ?? 0)} hint="na sua base" />
       </div>
+
+      <AgendaCard />
 
       <div className="mt-5 grid grid-cols-3 gap-5">
         <Card data-tour="evolution" className="col-span-2 p-6">
@@ -137,8 +140,8 @@ export default function DashboardPage() {
           <h2 className="font-semibold">Resultado do período</h2>
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between"><dt className="text-muted-foreground">Em aberto</dt><dd className="font-medium">{totals?.pendingCount ?? 0} · {formatCurrency(totals?.pendingValue ?? 0)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted-foreground">Fechados</dt><dd className="text-success font-medium">{totals?.wonCount ?? 0} · {formatCurrency(totals?.wonValue ?? 0)}</dd></div>
-            <div className="flex justify-between"><dt className="text-muted-foreground">Não fechados</dt><dd className="font-medium">{totals?.lostCount ?? 0} · {formatCurrency(totals?.lostValue ?? 0)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Aprovados</dt><dd className="text-success font-medium">{totals?.wonCount ?? 0} · {formatCurrency(totals?.wonValue ?? 0)}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Negados</dt><dd className="font-medium">{totals?.lostCount ?? 0} · {formatCurrency(totals?.lostValue ?? 0)}</dd></div>
             <div className="flex justify-between border-t pt-3"><dt className="text-muted-foreground">Taxa de fechamento</dt><dd className="font-medium">{formatPercent(data?.closeRate)}</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">Ticket médio</dt><dd className="font-medium">{formatCurrency(avgTicket)}</dd></div>
           </dl>

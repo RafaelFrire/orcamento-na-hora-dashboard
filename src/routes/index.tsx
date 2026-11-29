@@ -8,6 +8,7 @@ import AdminOverviewPage from '@/features/admin/AdminOverviewPage'
 import AdminPaymentsPage from '@/features/admin/AdminPaymentsPage'
 import AdminTicketsPage from '@/features/admin/AdminTicketsPage'
 import AdminUsersPage from '@/features/admin/AdminUsersPage'
+import CalendarPage from '@/pages/CalendarPage'
 import CatalogPage from '@/pages/CatalogPage'
 import ClientDetailPage from '@/pages/ClientDetailPage'
 import ClientsPage from '@/pages/ClientsPage'
@@ -46,6 +47,7 @@ export const routes: RouteObject[] = [
       { path: '/', element: <DashboardPage /> },
       { path: '/orcamentos', element: <QuotesPage /> },
       { path: '/orcamentos/novo', element: <NewQuotePage /> },
+      { path: '/calendario', element: <CalendarPage /> },
       { path: '/clientes', element: <ClientsPage /> },
       { path: '/clientes/:id', element: <ClientDetailPage /> },
       { path: '/catalogo', element: <CatalogPage /> },

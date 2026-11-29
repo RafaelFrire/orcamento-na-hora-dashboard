@@ -44,7 +44,12 @@ export const tours: PageTourDef[] = [
       {
         target: '[data-tour="kpis"]',
         title: 'Seus números',
-        text: 'Total de orçamentos, valor orçado, valor fechado e clientes no período escolhido. Orçamentos cancelados não entram na conta.',
+        text: 'Total de orçamentos, valor orçado, valor aprovado e clientes no período escolhido. Orçamentos cancelados não entram na conta.',
+      },
+      {
+        target: '[data-tour="agenda"]',
+        title: 'Sua agenda',
+        text: 'Os serviços de hoje ou dos próximos 7 dias, pela data informada em cada orçamento. Para ver o mês inteiro, abra o Calendário.',
       },
       {
         target: '[data-tour="evolution"]',
@@ -85,6 +90,28 @@ export const tours: PageTourDef[] = [
         target: '[data-tour="list"]',
         title: 'Sua base de clientes',
         text: 'Busque por nome, e-mail ou telefone e use "Ver detalhes" para abrir a ficha do cliente.',
+      },
+    ],
+  },
+  {
+    id: 'calendario',
+    path: '/calendario',
+    next: { to: '/orcamentos/novo', label: 'Criar um orçamento' },
+    steps: [
+      {
+        target: '[data-tour="calendar-toolbar"]',
+        title: 'Dia, semana ou mês',
+        text: 'Troque a visão, navegue entre os períodos e volte para hoje com um clique.',
+      },
+      {
+        target: '[data-tour="calendar-grid"]',
+        title: 'Seus serviços agendados',
+        text: 'Cada orçamento aparece na data do serviço combinada com o cliente. Clique num serviço para ver endereço, telefone e o PDF.',
+      },
+      {
+        target: '[data-tour="page-actions"]',
+        title: 'Novo orçamento',
+        text: 'Ao gerar um orçamento você informa a data do serviço, e ele entra aqui automaticamente.',
       },
     ],
   },

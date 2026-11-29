@@ -1,4 +1,4 @@
-import { Ban, CheckCircle2, CircleDashed, XCircle } from 'lucide-react'
+import { Ban, CheckCheck, CheckCircle2, CircleDashed, Clock, XCircle } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import type { Quote } from '@/types'
@@ -10,6 +10,8 @@ const styles = {
   WON: { icon: CheckCircle2, className: 'bg-success/15 text-success' },
   LOST: { icon: XCircle, className: 'bg-secondary text-muted-foreground' },
   PENDING: { icon: CircleDashed, className: 'bg-accent text-accent-foreground' },
+  AWAITING_RESPONSE: { icon: Clock, className: 'bg-warning/15 text-foreground' },
+  COMPLETED: { icon: CheckCheck, className: 'bg-primary/15 text-primary' },
 } as const
 
 export function QuoteStatusBadge({ quote }: { quote: Pick<Quote, 'status' | 'outcome'> }) {

@@ -277,6 +277,14 @@ export function installFakeApi(db: Db = makeDb(), opts: { authed?: boolean; admi
       return json({ item }, 201)
     }
 
+    if (p === '/quotes/calendar' && method === 'GET') {
+      const from = new Date(url.searchParams.get('from')!).getTime()
+      const to = new Date(url.searchParams.get('to')!).getTime()
+      const data = (db.quotes as Array<{ id: string; number: number; status: string; outcome: string; total: string; customer: { id: string; name: string; phone: string | null }; scheduledAt?: string; serviceAddress?: string | null }>)
+        .filter((x) => x.status === 'ACTIVE' && x.scheduledAt && new Date(x.scheduledAt).getTime() >= from && new Date(x.scheduledAt).getTime() < to)
+        .map((x) => ({ id: x.id, number: x.number, scheduledAt: x.scheduledAt, serviceAddress: x.serviceAddress ?? null, outcome: x.outcome, total: x.total, customer: { id: x.customer.id, name: x.customer.name, phone: x.customer.phone } }))
+      return json({ data })
+    }
     if (p === '/quotes/stats' && method === 'GET') {
       const period = url.searchParams.get('period') ?? 'month'
       const size = { day: 24, week: 7, month: 30, year: 12 }[period] ?? 30
