@@ -212,9 +212,15 @@ export const tours: PageTourDef[] = [
     path: '/planos',
     steps: [
       {
-        target: '[data-tour="page-header"]',
-        title: 'Seu plano',
-        text: 'Compare os planos, acompanhe o uso da empresa e faça o upgrade quando precisar.',
+        target: '[data-tour="plan-usage"]',
+        title: 'Seu consumo',
+        text: 'Acompanhe quanto do plano já foi usado. Orçamentos e rascunhos com IA renovam a cada ciclo; usuários e itens do catálogo contam o total da conta.',
+      },
+      {
+        target: '[data-tour="plan-change"]',
+        optional: true,
+        title: 'Trocar de plano',
+        text: 'Aqui você assina ou troca de plano. O upgrade vale na hora e o downgrade, na próxima renovação. Os planos só aparecem quando você pede.',
       },
     ],
   },

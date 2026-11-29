@@ -201,8 +201,15 @@ export function installFakeApi(db: Db = makeDb(), opts: { authed?: boolean; admi
     if (p === '/subscription/checkout' && method === 'POST') {
       return body.plan === 'BUSINESS' ? err(502, 'PAYMENT_UNAVAILABLE', 'Não foi possível falar com o Mercado Pago. Tente novamente.') : json({ checkoutUrl: 'https://mp.test/checkout/abc' })
     }
+    if (p === '/subscription/change-plan' && method === 'POST') {
+      const change = body.plan === 'BUSINESS' ? 'UPGRADE' : body.plan === 'START' ? 'DOWNGRADE' : 'KEPT'
+      return json({ change, plan: body.plan, effectiveAt: change === 'DOWNGRADE' ? '2026-12-20T00:00:00.000Z' : null })
+    }
+    if (p === '/subscription/cancel' && method === 'POST') {
+      return json({ status: 'CANCELING', accessUntil: '2026-12-20T00:00:00.000Z' })
+    }
     if (p === '/plan') {
-      return json({ plan: 'PROFESSIONAL', label: 'Professional', subscription: { status: 'ACTIVE', currentPeriodEnd: '2026-12-20T00:00:00.000Z', graceEndsAt: null }, expired: false, trialEndsAt: null, daysLeft: null, periodStart: '2026-11-01T00:00:00.000Z', quotes: { used: 2, limit: 100 }, users: { used: 1, limit: 3 }, aiDrafts: { used: 4, limit: 60 }, catalogItems: { used: 12, limit: 150 }, ...opts.plan })
+      return json({ plan: 'PROFESSIONAL', label: 'Professional', subscription: { status: 'ACTIVE', currentPeriodEnd: '2026-12-20T00:00:00.000Z', graceEndsAt: null, priceCents: 9990, pendingPlan: null }, expired: false, trialEndsAt: null, daysLeft: null, periodStart: '2026-11-01T00:00:00.000Z', quotes: { used: 2, limit: 100 }, users: { used: 1, limit: 3 }, aiDrafts: { used: 4, limit: 60 }, catalogItems: { used: 12, limit: 150 }, ...opts.plan })
     }
     if (p === '/quotes/ai-draft' && method === 'POST') {
       if (String(body.text ?? '').includes('quebrar')) return err(502, 'AI_UNAVAILABLE', 'A IA está indisponível no momento. Tente novamente.')
