@@ -14,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
 import { errorMessage, useApi, useDebounced } from '@/hooks/useApi'
 import { useQuoteActions } from '@/hooks/useQuoteActions'
+import { localInputToIso } from '@/features/calendar/dates'
 import { formatCurrency, formatQuoteNumber, lineTotal, unitLabel } from '@/lib/format'
 import { aiService } from '@/services/ai'
 import { catalogService } from '@/services/catalog'
@@ -24,7 +25,7 @@ import type { AiDraftUnmatched, AiQuoteDraft, CatalogItem, ConversationCustomer,
 
 type DraftItem = WorkItem
 
-const EMPTY_DETAILS: QuoteDetails = { document: '', email: '', address: '', schedule: '' }
+const EMPTY_DETAILS: QuoteDetails = { document: '', email: '', address: '', schedule: '', scheduledAt: '' }
 const DOCUMENT_WARNINGS: Record<string, string> = {
   DOCUMENT_INVALID: 'A IA encontrou um CPF/CNPJ, mas ele é inválido (dígitos errados ou faltando). Confira com o cliente.',
   DOCUMENT_NOT_IN_TEXT: 'A IA sugeriu um CPF/CNPJ que o cliente não informou; ele foi descartado.',
@@ -68,7 +69,7 @@ export default function NewQuotePage() {
   const [items, setItems] = useState<DraftItem[]>(restored?.items ?? [])
   const [notes, setNotes] = useState(restored?.notes ?? '')
   // Dados do cliente e do serviço (só deste orçamento): a IA preenche, o dono confere.
-  const [details, setDetails] = useState<QuoteDetails>(restored?.details ?? EMPTY_DETAILS)
+  const [details, setDetails] = useState<QuoteDetails>(restored?.details ? { ...EMPTY_DETAILS, ...restored.details } : EMPTY_DETAILS)
   const [detailsFromAi, setDetailsFromAi] = useState(restored?.detailsFromAi ?? false)
   const [detailsWarnings, setDetailsWarnings] = useState<string[]>([])
   const [error, setError] = useState('')
@@ -161,9 +162,11 @@ export default function NewQuotePage() {
       email: draft.customer.email ?? '',
       address: draft.serviceAddress ?? '',
       schedule: draft.schedule ?? '',
+      // A IA só entende "sábado às 9h"; a data de verdade é o dono quem confirma (e o que ele já marcou fica).
+      scheduledAt: details.scheduledAt,
     }
     setDetails(found)
-    setDetailsFromAi(Object.values(found).some(Boolean))
+    setDetailsFromAi([found.document, found.email, found.address, found.schedule].some(Boolean))
     setDetailsWarnings(draft.warnings.filter((w) => w in DOCUMENT_WARNINGS))
 
     const c = draft.customer
@@ -200,6 +203,7 @@ export default function NewQuotePage() {
   async function save() {
     if (!client) return setError('Selecione um cliente para continuar.')
     if (items.length === 0) return setError('Adicione ao menos um item ao orçamento.')
+    if (!details.scheduledAt) return setError('Informe a data e o horário do serviço.')
     if (items.some((i) => !(i.quantity > 0))) return setError('A quantidade de cada item deve ser maior que zero.')
     if (unmatched.length > 0) return setError('Resolva ou descarte os itens que a IA não encontrou no catálogo.')
     if (items.some((i) => i.needsReview)) return setError('Confirme os itens marcados como baixa confiança da IA.')
@@ -213,7 +217,7 @@ export default function NewQuotePage() {
         ...(details.document.trim() ? { customerDocument: details.document.trim() } : {}),
         ...(details.email.trim() ? { customerEmail: details.email.trim() } : {}),
         ...(details.address.trim() ? { serviceAddress: details.address.trim() } : {}),
-        ...(details.schedule.trim() ? { scheduledFor: details.schedule.trim() } : {}),
+        scheduledAt: localInputToIso(details.scheduledAt),
         items: items.map((i) => ({
           catalogItemId: i.catalogItemId,
           quantity: i.quantity.toFixed(3).replace(/\.?0+$/, ''),
@@ -243,6 +247,7 @@ export default function NewQuotePage() {
           <Button variant="outline" onClick={() => actions.download(created)}><Download /> Baixar PDF</Button>
           <Button onClick={() => setSending(true)}><Send /> Enviar ao cliente</Button>
         </div>
+        <Link to="/calendario" className="text-primary text-sm underline-offset-4 hover:underline">Ver no calendário</Link>
         <Link to="/orcamentos" className="text-muted-foreground hover:text-foreground mt-2 text-sm underline-offset-4 hover:underline">
           Voltar para orçamentos
         </Link>
@@ -329,8 +334,12 @@ export default function NewQuotePage() {
               <Field label="Endereço do serviço" htmlFor="q-address">
                 <Input id="q-address" maxLength={300} placeholder="Rua, número, complemento, bairro, cidade" value={details.address} onChange={(e) => editDetail('address', e.target.value)} />
               </Field>
-              <Field label="Data e horário combinados" htmlFor="q-schedule">
-                <Input id="q-schedule" maxLength={120} placeholder="Ex.: sábado, dia 5, às 9h" value={details.schedule} onChange={(e) => editDetail('schedule', e.target.value)} />
+              <Field label="Data e horário do serviço *" htmlFor="q-scheduled-at">
+                <Input id="q-scheduled-at" type="datetime-local" required value={details.scheduledAt} onChange={(e) => editDetail('scheduledAt', e.target.value)} />
+                {details.schedule && !details.scheduledAt && (
+                  <p className="text-muted-foreground mt-1 text-xs">A IA entendeu: “{details.schedule}”. Escolha a data correspondente.</p>
+                )}
+                <p className="text-muted-foreground mt-1 text-xs">Obrigatória: é com ela que o orçamento entra no Calendário.</p>
               </Field>
             </div>
           </SectionCard>

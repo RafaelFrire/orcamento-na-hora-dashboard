@@ -89,7 +89,10 @@ export interface QuoteDetails {
   document: string
   email: string
   address: string
+  /** O que a IA entendeu de data/horário (texto livre): só uma dica para o dono preencher a data. */
   schedule: string
+  /** Data e hora do serviço (valor de datetime-local, "AAAA-MM-DDTHH:mm"). Obrigatória para gerar. */
+  scheduledAt: string
 }
 
 export function loadWork(): WorkSnapshot | null {

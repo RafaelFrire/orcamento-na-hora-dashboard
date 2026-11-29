@@ -89,6 +89,28 @@ export const tours: PageTourDef[] = [
     ],
   },
   {
+    id: 'calendario',
+    path: '/calendario',
+    next: { to: '/orcamentos/novo', label: 'Criar um orçamento' },
+    steps: [
+      {
+        target: '[data-tour="calendar-toolbar"]',
+        title: 'Dia, semana ou mês',
+        text: 'Troque a visão, navegue entre os períodos e volte para hoje com um clique.',
+      },
+      {
+        target: '[data-tour="calendar-grid"]',
+        title: 'Seus serviços agendados',
+        text: 'Cada orçamento aparece na data do serviço combinada com o cliente. Clique num serviço para ver endereço, telefone e o PDF.',
+      },
+      {
+        target: '[data-tour="page-actions"]',
+        title: 'Novo orçamento',
+        text: 'Ao gerar um orçamento você informa a data do serviço, e ele entra aqui automaticamente.',
+      },
+    ],
+  },
+  {
     id: 'orcamentos',
     path: '/orcamentos',
     next: { to: '/whatsapp', label: 'Conectar o WhatsApp' },

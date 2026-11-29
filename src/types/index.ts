@@ -156,6 +156,8 @@ export interface Quote {
   /** Local do serviço e data/horário combinados; valem só para este orçamento. */
   serviceAddress?: string | null
   scheduledFor?: string | null
+  /** Data e hora do serviço (ISO). Obrigatória em orçamentos novos; ausente só nos antigos. */
+  scheduledAt?: string | null
   notes: string | null
   total: string
   createdAt: string
@@ -165,6 +167,17 @@ export interface Quote {
   itemsCount?: number
   /** Presente no detalhe e na criação. */
   items?: QuoteItem[]
+}
+
+/** Agendamento exibido no calendário (um orçamento com data de serviço). */
+export interface CalendarEntry {
+  id: string
+  number: number
+  scheduledAt: string
+  serviceAddress: string | null
+  outcome: QuoteOutcome
+  total: string
+  customer: { id: string; name: string; phone: string | null }
 }
 
 export interface WhatsappShare {
