@@ -20,6 +20,7 @@ import NotFoundPage from '@/pages/NotFoundPage'
 import PlanReturnPage from '@/pages/PlanReturnPage'
 import PlansPage from '@/pages/PlansPage'
 import QuotesPage from '@/pages/QuotesPage'
+import ReportsPage from '@/pages/ReportsPage'
 import SettingsPage from '@/pages/SettingsPage'
 import WhatsAppPage from '@/pages/WhatsAppPage'
 import InvitePage from '@/pages/auth/InvitePage'
@@ -48,6 +49,7 @@ export const routes: RouteObject[] = [
       { path: '/orcamentos', element: <QuotesPage /> },
       { path: '/orcamentos/novo', element: <NewQuotePage /> },
       { path: '/calendario', element: <CalendarPage /> },
+      { path: '/relatorios', element: <ReportsPage /> },
       { path: '/clientes', element: <ClientsPage /> },
       { path: '/clientes/:id', element: <ClientDetailPage /> },
       { path: '/catalogo', element: <CatalogPage /> },
