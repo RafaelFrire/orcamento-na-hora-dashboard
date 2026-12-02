@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Modal } from '@/components/ui/dialog'
 import { Field } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
-import { maskDocument } from '@/lib/format'
+import { maskDocument, maskPhone } from '@/lib/format'
 import { ApiError } from '@/services/api'
 import { customersService } from '@/services/customers'
 import type { Customer } from '@/types'
@@ -122,7 +122,7 @@ export function ClientFormModal({
         </Field>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Telefone" htmlFor="cf-phone" error={errors.phone}>
-            <Input id="cf-phone" value={v.phone} onChange={(e) => setV({ ...v, phone: e.target.value })} placeholder="(11) 90000-0000" />
+            <Input id="cf-phone" inputMode="tel" maxLength={15} value={v.phone} onChange={(e) => setV({ ...v, phone: maskPhone(e.target.value) })} placeholder="(11) 90000-0000" />
           </Field>
           <Field label="E-mail (opcional)" htmlFor="cf-email" error={errors.email}>
             <Input id="cf-email" value={v.email} onChange={(e) => setV({ ...v, email: e.target.value })} />

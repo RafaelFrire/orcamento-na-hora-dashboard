@@ -4,7 +4,6 @@ import { Link } from 'react-router-dom'
 
 import { AudioTranscript } from '@/components/shared/AudioTranscript'
 import { MessageMedia } from '@/components/shared/MessageMedia'
-import { PageHeader } from '@/components/shared/PageHeader'
 import { ErrorNotice } from '@/components/shared/Pager'
 import { EmptyState, TableSkeleton } from '@/components/shared/States'
 import { Avatar, AvatarFallback } from '@/components/ui/avatar'
@@ -161,7 +160,7 @@ function MessagePane({ conversation, onChanged }: { conversation: Conversation; 
         )}
         {list.map((m) => (
           <div key={m.id} className={cn('flex', m.direction === 'OUT' && 'justify-end')}>
-            <div className={cn('max-w-[70%] rounded-2xl px-3.5 py-2 text-sm shadow-sm', m.direction === 'OUT' ? 'bg-gold-soft/70 rounded-br-sm' : 'bg-card rounded-bl-sm')}>
+            <div className={cn('max-w-[75%] rounded-2xl px-3.5 py-2 text-sm shadow-sm', m.direction === 'OUT' ? 'bg-gold-soft/70 rounded-br-sm' : 'bg-card rounded-bl-sm')}>
               {m.hasMedia && <MessageMedia conversationId={id} message={m} />}
               {m.type === 'audio' && <AudioTranscript conversationId={id} message={m} />}
               {(m.hasMedia ? captionOf(m) : m.body) && <span className="break-words whitespace-pre-wrap">{m.hasMedia ? captionOf(m) : m.body}</span>}
@@ -310,10 +309,14 @@ export default function ConversationsPage() {
   const active = list.find((c) => c.id === activeId) ?? (q ? null : list[0] ?? null)
 
   return (
-    <>
-      <PageHeader title="Conversas" description="Atendimento centralizado das conversas do seu WhatsApp Business" />
+    // Ocupa toda a área útil (anula o padding da página) para o chat crescer sem gerar rolagem externa.
+    <div className="-my-4 flex h-[calc(100%+2rem)] min-h-[520px] flex-col">
+      <div data-tour="page-header" className="mb-2 flex items-baseline gap-3">
+        <h1 className="text-lg font-semibold tracking-tight">Conversas</h1>
+        <p className="text-muted-foreground truncate text-xs">Atendimento centralizado das conversas do seu WhatsApp Business</p>
+      </div>
 
-      <div className="bg-card grid h-[calc(100vh-13rem)] min-h-[480px] grid-cols-[230px_minmax(0,1fr)] xl:grid-cols-[300px_minmax(0,1fr)_300px] overflow-hidden rounded-xl border">
+      <div className="bg-card grid min-h-0 flex-1 grid-cols-[260px_minmax(0,1fr)] overflow-hidden rounded-xl border xl:grid-cols-[300px_minmax(0,1fr)_280px]">
         <section aria-label="Lista de conversas" className="flex min-h-0 flex-col border-r">
           <div className="border-b p-3">
             <div className="relative">
@@ -357,6 +360,6 @@ export default function ConversationsPage() {
           </div>
         )}
       </div>
-    </>
+    </div>
   )
 }

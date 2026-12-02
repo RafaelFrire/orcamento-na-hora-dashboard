@@ -90,3 +90,15 @@ export function maskDocument(raw: string) {
     .replace(/^(\d{2})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3/$4')
     .replace(/^(\d{2})\.(\d{3})\.(\d{3})\/(\d{4})(\d)/, '$1.$2.$3/$4-$5')
 }
+
+/** Máscara progressiva de telefone brasileiro: (00) 0000-0000 ou (00) 00000-0000. Ignora o +55 inicial. */
+export function maskPhone(raw: string) {
+  let d = raw.replace(/\D/g, '')
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2)
+  d = d.slice(0, 11)
+  if (d.length === 0) return ''
+  if (d.length <= 2) return `(${d}`
+  if (d.length <= 6) return d.replace(/^(\d{2})(\d+)/, '($1) $2')
+  if (d.length <= 10) return d.replace(/^(\d{2})(\d{4})(\d+)/, '($1) $2-$3')
+  return d.replace(/^(\d{2})(\d{5})(\d+)/, '($1) $2-$3')
+}
