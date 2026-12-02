@@ -1,6 +1,9 @@
-import { ArrowLeft, Mail, Phone, UserX } from 'lucide-react'
+import { ArrowLeft, FileText, Mail, MapPin, Pencil, Phone, UserX } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
+import { ClientFormModal } from '@/components/shared/ClientFormModal'
+import { useToast } from '@/components/ui/toast'
 import { PageHeader } from '@/components/shared/PageHeader'
 import { ErrorNotice } from '@/components/shared/Pager'
 import { EmptyState, TableSkeleton } from '@/components/shared/States'
@@ -15,6 +18,8 @@ import { quotesService } from '@/services/quotes'
 
 export default function ClientDetailPage() {
   const { id = '' } = useParams()
+  const toast = useToast()
+  const [editOpen, setEditOpen] = useState(false)
   const customer = useApi(async () => {
     try {
       return await customersService.get(id)
@@ -42,13 +47,15 @@ export default function ClientDetailPage() {
   return (
     <>
       <Link to="/clientes" className="text-muted-foreground hover:text-foreground mb-3 inline-flex items-center gap-1 text-sm"><ArrowLeft className="size-4" /> Clientes</Link>
-      <PageHeader title={client.name} description={`Cliente desde ${formatDate(client.createdAt)}`} actions={<Button asChild><Link to="/orcamentos/novo" state={{ customer: client }}>+ Novo orçamento</Link></Button>} />
+      <PageHeader title={client.name} description={`Cliente desde ${formatDate(client.createdAt)}`} actions={<div className="flex gap-2"><Button variant="outline" onClick={() => setEditOpen(true)}><Pencil /> Editar cliente</Button><Button asChild><Link to="/orcamentos/novo" state={{ customer: client }}>+ Novo orçamento</Link></Button></div>} />
       <div className="grid grid-cols-3 gap-5">
         <Card className="gap-3 p-6">
           <h2 className="font-semibold">Informações cadastrais</h2>
           <ul className="text-muted-foreground space-y-2 text-sm">
             <li className="flex gap-2"><Phone className="size-4" /> {client.phone ?? '—'}</li>
             <li className="flex gap-2"><Mail className="size-4" /> {client.email ?? '—'}</li>
+            <li className="flex gap-2"><FileText className="size-4" /> {client.document ?? '—'}</li>
+            <li className="flex gap-2"><MapPin className="size-4 shrink-0" /> {client.address ?? '—'}</li>
           </ul>
           <div className="mt-2 border-t pt-4">
             <p className="text-muted-foreground text-xs">Valor total orçado</p>
@@ -82,6 +89,7 @@ export default function ClientDetailPage() {
           <li>{formatDate(client.createdAt)} — Cliente cadastrado</li>
         </ul>
       </Card>
+      <ClientFormModal open={editOpen} customer={client} onOpenChange={setEditOpen} onSaved={(c) => { toast(`Cliente ${c.name} atualizado.`); customer.reload() }} />
     </>
   )
 }

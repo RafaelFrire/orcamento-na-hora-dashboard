@@ -37,6 +37,8 @@ export interface Customer {
   name: string
   phone: string | null
   email: string | null
+  document?: string | null
+  address?: string | null
   createdAt: string
 }
 

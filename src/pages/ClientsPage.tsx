@@ -1,4 +1,4 @@
-import { Search, Users } from 'lucide-react'
+import { Pencil, Search, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -14,12 +14,14 @@ import { useToast } from '@/components/ui/toast'
 import { useApi, useDebounced } from '@/hooks/useApi'
 import { formatDate } from '@/lib/format'
 import { customersService } from '@/services/customers'
+import type { Customer } from '@/types'
 
 export default function ClientsPage() {
   const toast = useToast()
   const [search, setSearch] = useState('')
   const [page, setPage] = useState(1)
   const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState<Customer | null>(null)
   const q = useDebounced(search.trim())
 
   const { data, loading, error, reload } = useApi(
@@ -65,7 +67,12 @@ export default function ClientsPage() {
                     <TD>{c.phone ?? '—'}</TD>
                     <TD className="text-muted-foreground">{c.email ?? '—'}</TD>
                     <TD className="text-muted-foreground">{formatDate(c.createdAt)}</TD>
-                    <TD><Button asChild variant="outline" size="sm"><Link to={`/clientes/${c.id}`}>Ver detalhes</Link></Button></TD>
+                    <TD>
+                      <div className="flex justify-end gap-2">
+                        <Button variant="ghost" size="sm" aria-label={`Editar ${c.name}`} onClick={() => setEditing(c)}><Pencil /> Editar</Button>
+                        <Button asChild variant="outline" size="sm"><Link to={`/clientes/${c.id}`}>Ver detalhes</Link></Button>
+                      </div>
+                    </TD>
                   </TR>
                 ))}
               </TBody>
@@ -75,6 +82,7 @@ export default function ClientsPage() {
         )}
       </Card>
       <ClientFormModal open={open} onOpenChange={setOpen} onSaved={(c) => { toast(`Cliente ${c.name} cadastrado.`); reload() }} />
+      <ClientFormModal open={!!editing} customer={editing} onOpenChange={(o) => !o && setEditing(null)} onSaved={(c) => { toast(`Cliente ${c.name} atualizado.`); reload() }} />
     </>
   )
 }

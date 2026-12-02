@@ -15,7 +15,7 @@ import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
 import { errorMessage, useApi, useDebounced } from '@/hooks/useApi'
 import { useQuoteActions } from '@/hooks/useQuoteActions'
 import { localInputToIso } from '@/features/calendar/dates'
-import { formatCurrency, formatQuoteNumber, lineTotal, unitLabel } from '@/lib/format'
+import { formatCurrency, formatQuoteNumber, lineTotal, maskDocument, unitLabel } from '@/lib/format'
 import { aiService } from '@/services/ai'
 import { catalogService } from '@/services/catalog'
 import { customersService } from '@/services/customers'
@@ -325,7 +325,7 @@ export default function NewQuotePage() {
               ))}
               <div className="grid grid-cols-2 gap-3">
                 <Field label="CPF/CNPJ" htmlFor="q-document">
-                  <Input id="q-document" inputMode="numeric" maxLength={30} placeholder="000.000.000-00" value={details.document} onChange={(e) => editDetail('document', e.target.value)} />
+                  <Input id="q-document" inputMode="numeric" maxLength={18} placeholder="000.000.000-00" value={details.document} onChange={(e) => editDetail('document', maskDocument(e.target.value))} />
                 </Field>
                 <Field label="E-mail" htmlFor="q-email">
                   <Input id="q-email" type="email" maxLength={160} placeholder={client?.email ?? 'cliente@email.com'} value={details.email} onChange={(e) => editDetail('email', e.target.value)} />

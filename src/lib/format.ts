@@ -74,3 +74,19 @@ export function toPriceString(raw: string) {
   const n = Number(raw.replace(',', '.'))
   return Number.isFinite(n) && n >= 0 ? n.toFixed(2) : null
 }
+
+/** Máscara progressiva de CPF (000.000.000-00) ou CNPJ (00.000.000/0000-00), conforme os dígitos digitados. */
+export function maskDocument(raw: string) {
+  const d = raw.replace(/\D/g, '').slice(0, 14)
+  if (d.length <= 11) {
+    return d
+      .replace(/^(\d{3})(\d)/, '$1.$2')
+      .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3-$4')
+  }
+  return d
+    .replace(/^(\d{2})(\d)/, '$1.$2')
+    .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/^(\d{2})\.(\d{3})\.(\d{3})(\d)/, '$1.$2.$3/$4')
+    .replace(/^(\d{2})\.(\d{3})\.(\d{3})\/(\d{4})(\d)/, '$1.$2.$3/$4-$5')
+}

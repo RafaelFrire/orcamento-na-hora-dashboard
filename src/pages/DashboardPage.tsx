@@ -11,6 +11,7 @@ import { Card } from '@/components/ui/card'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
 import { useAuth } from '@/contexts/AuthContext'
 import { AgendaCard } from '@/features/calendar/AgendaCard'
+import { GettingStarted } from '@/features/onboarding/GettingStarted'
 import { QuoteStatusBadge } from '@/features/quotes/QuoteStatusBadge'
 import { cancelCategoryLabels, formatPercent, periodLabels } from '@/features/quotes/labels'
 import { useApi } from '@/hooks/useApi'
@@ -106,6 +107,8 @@ export default function DashboardPage() {
       />
 
       {stats.error && <Card className="mb-5"><ErrorNotice message={stats.error} onRetry={stats.reload} /></Card>}
+
+      <GettingStarted />
 
       <div data-tour="kpis" className="grid grid-cols-4 gap-5">
         <Kpi icon={FileText} label="Total de orçamentos" value={String(totals?.count ?? 0)} hint={`${info.hint} · sem cancelados`} />

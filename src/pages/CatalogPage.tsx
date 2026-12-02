@@ -39,6 +39,9 @@ export default function CatalogPage() {
   const [errors, setErrors] = useState<{ name?: string; price?: string; segment?: string; defaultQty?: string; form?: string }>({})
   const [saving, setSaving] = useState(false)
   const [newSegment, setNewSegment] = useState('')
+  const [newCategory, setNewCategory] = useState('')
+  const [addingCategory, setAddingCategory] = useState(false)
+  const [categoryError, setCategoryError] = useState('')
   const q = useDebounced(search.trim())
 
   const segments = useApi(() => catalogService.segments(), [])
@@ -63,6 +66,9 @@ export default function CatalogPage() {
   function openForm(p: CatalogItem | 'new') {
     setErrors({})
     setNewSegment('')
+    setNewCategory('')
+    setAddingCategory(false)
+    setCategoryError('')
     setForm(
       p === 'new'
         ? { ...blank, segmentId: segmentList[0]?.id ?? '' }
@@ -91,6 +97,23 @@ export default function CatalogPage() {
       segments.reload()
     } catch (err) {
       setErrors((e) => ({ ...e, segment: errorMessage(err) }))
+    }
+  }
+
+  async function createCategory() {
+    const name = newCategory.trim()
+    if (name.length < 2) return setCategoryError('Informe o nome da categoria (mín. 2 letras).')
+    if (!form.segmentId) return setCategoryError('Selecione um segmento primeiro.')
+    try {
+      const cat = await catalogService.createCategory({ segmentId: form.segmentId, name })
+      setForm((f) => ({ ...f, categoryId: cat.id }))
+      setNewCategory('')
+      setAddingCategory(false)
+      setCategoryError('')
+      categories.reload()
+      toast(`Categoria "${cat.name}" criada.`)
+    } catch (err) {
+      setCategoryError(err instanceof ApiError && err.status === 409 ? 'Já existe uma categoria com este nome neste segmento.' : errorMessage(err))
     }
   }
 
@@ -256,8 +279,31 @@ export default function CatalogPage() {
                   <option value="">Sem categoria</option>
                   {formCategories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
                 </Select>
+                {!addingCategory && (
+                  <button type="button" onClick={() => setAddingCategory(true)} className="text-primary mt-1 text-xs font-medium underline underline-offset-2">
+                    + Nova categoria
+                  </button>
+                )}
               </Field>
             </div>
+          )}
+          {segmentList.length > 0 && addingCategory && (
+            <Field label="Nova categoria" htmlFor="p-newcat" error={categoryError}>
+              <div className="flex gap-2">
+                <Input
+                  id="p-newcat"
+                  autoFocus
+                  placeholder="Ex.: Manutenção preventiva"
+                  maxLength={120}
+                  value={newCategory}
+                  onChange={(e) => setNewCategory(e.target.value)}
+                  onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); createCategory() } }}
+                />
+                <Button type="button" variant="outline" onClick={createCategory}>Criar categoria</Button>
+                <Button type="button" variant="ghost" onClick={() => { setAddingCategory(false); setNewCategory(''); setCategoryError('') }}>Cancelar</Button>
+              </div>
+              <p className="text-muted-foreground mt-1 text-xs">A categoria é criada no segmento selecionado e já fica escolhida para este item.</p>
+            </Field>
           )}
           <div className="grid grid-cols-2 gap-3">
             <Field label="Preço" htmlFor="p-price" error={errors.price}>

@@ -56,4 +56,6 @@ export const catalogService = {
   importTemplate: (key: string, items: Array<{ key: string; basePrice: string }>) =>
     http.post<TemplateImportResult>(orgPath(`/catalog/templates/${key}/import`), { items }),
   categories: () => http.get<Paginated<Category>>(orgPath('/catalog/categories'), { pageSize: 100 }),
+  createCategory: async (input: { segmentId: string; name: string }) =>
+    (await http.post<{ category: Category }>(orgPath('/catalog/categories'), input)).category,
 }

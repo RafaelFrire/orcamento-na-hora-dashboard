@@ -37,6 +37,12 @@ export const tours: PageTourDef[] = [
         text: 'A ordem ideal para começar é Catálogo, Clientes, Novo orçamento e WhatsApp. Ao abrir cada página, você recebe a dica dela.',
       },
       {
+        target: '[data-tour="getting-started"]',
+        optional: true,
+        title: 'Primeiros passos',
+        text: 'Este guia mostra o que falta para o seu primeiro orçamento: cadastrar um produto, um cliente e criar a proposta. Se quiser praticar antes, use "Criar dados de exemplo" para gerar um cliente de teste e um item de exemplo.',
+      },
+      {
         target: '[data-tour="page-actions"]',
         title: 'Período e novo orçamento',
         text: 'Escolha o período que quer analisar. Quando quiser criar uma proposta, o botão de novo orçamento fica sempre aqui.',
@@ -67,7 +73,13 @@ export const tours: PageTourDef[] = [
         target: '[data-tour="page-actions"]',
         optional: true,
         title: 'Cadastre seus itens',
-        text: 'Adicione um produto ou serviço com preço, ou use "Importar modelo" para começar com uma lista pronta do seu nicho. Os itens do catálogo são a base de todo orçamento.',
+        text: 'Clique em "+ Adicionar item" para cadastrar seu primeiro produto ou serviço, ou use "Importar modelo" para começar com uma lista pronta do seu nicho. Os itens do catálogo são a base de todo orçamento.',
+      },
+      {
+        target: '[data-tour="page-actions"]',
+        optional: true,
+        title: 'Organize por categoria',
+        text: 'No formulário do item, escolha o segmento e a categoria. Se a categoria que você precisa ainda não existe, clique em "+ Nova categoria" logo abaixo do campo e ela já fica selecionada.',
       },
       {
         target: '[data-tour="list"]',
@@ -84,12 +96,12 @@ export const tours: PageTourDef[] = [
       {
         target: '[data-tour="page-actions"]',
         title: 'Cadastre seus clientes',
-        text: 'Registre nome, telefone, e-mail e endereço. Ao montar um orçamento, basta escolher o cliente. Também dá para cadastrar direto de uma conversa do WhatsApp.',
+        text: 'Clique em "+ Novo cliente" e informe nome e telefone. E-mail, CPF/CNPJ e endereço são opcionais. Ao montar um orçamento, basta escolher o cliente. Também dá para cadastrar direto de uma conversa do WhatsApp.',
       },
       {
         target: '[data-tour="list"]',
         title: 'Sua base de clientes',
-        text: 'Busque por nome, e-mail ou telefone e use "Ver detalhes" para abrir a ficha do cliente.',
+        text: 'Busque por nome, e-mail ou telefone. Use "Editar" para completar o cadastro (CPF/CNPJ, endereço) e "Ver detalhes" para abrir a ficha com o histórico de orçamentos. Se criou o cliente de teste, pode editá-lo ou usá-lo no seu primeiro orçamento.',
       },
     ],
   },
