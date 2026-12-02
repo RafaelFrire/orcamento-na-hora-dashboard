@@ -117,11 +117,11 @@ export function ClientFormModal({
             {errors.form}
           </div>
         )}
-        <Field label="Nome" htmlFor="cf-name" error={errors.name}>
+        <Field label="Nome" htmlFor="cf-name" error={errors.name} required>
           <Input id="cf-name" value={v.name} onChange={(e) => setV({ ...v, name: e.target.value })} />
         </Field>
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Telefone" htmlFor="cf-phone" error={errors.phone}>
+          <Field label="Telefone" htmlFor="cf-phone" error={errors.phone} required={!editing}>
             <Input id="cf-phone" inputMode="tel" maxLength={15} value={v.phone} onChange={(e) => setV({ ...v, phone: maskPhone(e.target.value) })} placeholder="(11) 90000-0000" />
           </Field>
           <Field label="E-mail (opcional)" htmlFor="cf-email" error={errors.email}>

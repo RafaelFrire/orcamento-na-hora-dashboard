@@ -1,4 +1,4 @@
-import { AlertTriangle, CheckCircle2, Download, Eye, Plus, Search, Send, Trash2, UserPlus } from 'lucide-react'
+import { AlertCircle, AlertTriangle, CheckCircle2, Download, Eye, Plus, Search, Send, Trash2, UserPlus } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Field, Textarea } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
+import { focusFirstInvalid } from '@/lib/focus-invalid'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
 import { errorMessage, useApi, useDebounced } from '@/hooks/useApi'
 import { useQuoteActions } from '@/hooks/useQuoteActions'
@@ -73,6 +74,9 @@ export default function NewQuotePage() {
   const [detailsFromAi, setDetailsFromAi] = useState(restored?.detailsFromAi ?? false)
   const [detailsWarnings, setDetailsWarnings] = useState<string[]>([])
   const [error, setError] = useState('')
+  // Erros de validação por campo: ficam junto do campo (e destacados), não só no resumo lateral.
+  const [fieldErrors, setFieldErrors] = useState<{ client?: string; scheduledAt?: string; items?: string }>({})
+  const [submitted, setSubmitted] = useState(false)
   const [saving, setSaving] = useState(false)
   const [created, setCreated] = useState<Quote | null>(null)
   const [sending, setSending] = useState(false)
@@ -200,13 +204,26 @@ export default function NewQuotePage() {
     setError('')
   }
 
+  // Cada erro some assim que o campo correspondente é corrigido.
+  useEffect(() => { if (client) setFieldErrors((e) => ({ ...e, client: undefined })) }, [client])
+  useEffect(() => { if (details.scheduledAt) setFieldErrors((e) => ({ ...e, scheduledAt: undefined })) }, [details.scheduledAt])
+  useEffect(() => { setFieldErrors((e) => (e.items ? { ...e, items: undefined } : e)) }, [items, unmatched])
+
   async function save() {
-    if (!client) return setError('Selecione um cliente para continuar.')
-    if (items.length === 0) return setError('Adicione ao menos um item ao orçamento.')
-    if (!details.scheduledAt) return setError('Informe a data e o horário do serviço.')
-    if (items.some((i) => !(i.quantity > 0))) return setError('A quantidade de cada item deve ser maior que zero.')
-    if (unmatched.length > 0) return setError('Resolva ou descarte os itens que a IA não encontrou no catálogo.')
-    if (items.some((i) => i.needsReview)) return setError('Confirme os itens marcados como baixa confiança da IA.')
+    setSubmitted(true)
+    const problems: typeof fieldErrors = {}
+    if (!client) problems.client = 'Selecione um cliente para continuar.'
+    if (!details.scheduledAt) problems.scheduledAt = 'Informe a data e o horário do serviço.'
+    if (items.length === 0) problems.items = 'Adicione ao menos um item ao orçamento.'
+    else if (items.some((i) => !(i.quantity > 0))) problems.items = 'A quantidade de cada item deve ser maior que zero.'
+    else if (unmatched.length > 0) problems.items = 'Resolva ou descarte os itens que a IA não encontrou no catálogo.'
+    else if (items.some((i) => i.needsReview)) problems.items = 'Confirme os itens marcados como baixa confiança da IA.'
+    setFieldErrors(problems)
+    if (!client || Object.keys(problems).length > 0) {
+      setError('')
+      focusFirstInvalid()
+      return
+    }
     setError('')
     setSaving(true)
     try {
@@ -295,7 +312,7 @@ export default function NewQuotePage() {
               <div className="flex gap-3">
                 <div className="relative flex-1">
                   <Search className="text-muted-foreground absolute top-1/2 left-3 size-4 -translate-y-1/2" />
-                  <Input aria-label="Pesquisar cliente" placeholder="Pesquisar cliente existente..." className="pl-9" value={clientQuery} onChange={(e) => setClientQuery(e.target.value)} />
+                  <Input aria-label="Pesquisar cliente" aria-invalid={fieldErrors.client ? true : undefined} placeholder="Pesquisar cliente existente..." className="pl-9" value={clientQuery} onChange={(e) => setClientQuery(e.target.value)} />
                   {clientQuery.trim() && (
                     <ul className="bg-card absolute z-10 mt-1 w-full rounded-lg border shadow-lg">
                       {searchingClients && <li className="text-muted-foreground p-3 text-sm">Buscando...</li>}
@@ -312,6 +329,7 @@ export default function NewQuotePage() {
                 </div>
                 <Button variant="outline" onClick={() => setNewClientOpen(true)}><UserPlus /> Novo cliente</Button>
               </div>
+              {fieldErrors.client && <p role="alert" className="text-destructive mt-2 flex items-center gap-1 text-xs"><AlertCircle className="size-3.5 shrink-0" aria-hidden />{fieldErrors.client}</p>}
               </>
             )}
 
@@ -334,8 +352,8 @@ export default function NewQuotePage() {
               <Field label="Endereço do serviço" htmlFor="q-address">
                 <Input id="q-address" maxLength={300} placeholder="Rua, número, complemento, bairro, cidade" value={details.address} onChange={(e) => editDetail('address', e.target.value)} />
               </Field>
-              <Field label="Data e horário do serviço *" htmlFor="q-scheduled-at">
-                <Input id="q-scheduled-at" type="datetime-local" required value={details.scheduledAt} onChange={(e) => editDetail('scheduledAt', e.target.value)} />
+              <Field label="Data e horário do serviço" htmlFor="q-scheduled-at" error={fieldErrors.scheduledAt} required>
+                <Input id="q-scheduled-at" type="datetime-local" value={details.scheduledAt} onChange={(e) => editDetail('scheduledAt', e.target.value)} />
                 {details.schedule && !details.scheduledAt && (
                   <p className="text-muted-foreground mt-1 text-xs">A IA entendeu: “{details.schedule}”. Escolha a data correspondente.</p>
                 )}
@@ -367,6 +385,11 @@ export default function NewQuotePage() {
           </SectionCard>
 
           <SectionCard step={3} title="Itens do orçamento">
+            {fieldErrors.items && (
+              <p role="alert" data-invalid="true" tabIndex={-1} className="text-destructive bg-destructive/10 flex items-center gap-2 rounded-lg p-3 text-sm outline-none">
+                <AlertCircle className="size-4 shrink-0" aria-hidden />{fieldErrors.items}
+              </p>
+            )}
             {unmatched.length > 0 && (
               <div role="region" aria-label="Pendências da IA" className="bg-warning/15 space-y-2 rounded-lg p-3 text-sm">
                 <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4" /> A IA não encontrou estes itens no catálogo</p>
@@ -407,7 +430,7 @@ export default function NewQuotePage() {
                         {i.ai && i.quantity === 0 && <p className="text-destructive mt-1 text-xs">O pedido não informou a quantidade.</p>}
                       </TD>
                       <TD className="px-2">
-                        <Input type="number" min={0} step="any" aria-label={`Quantidade de ${i.name}`} value={i.quantity} onChange={(e) => patch(i.key, { quantity: Math.max(0, Number(e.target.value)) })} />
+                        <Input type="number" min={0} step="any" aria-invalid={submitted && !(i.quantity > 0) ? true : undefined} aria-label={`Quantidade de ${i.name}`} value={i.quantity} onChange={(e) => patch(i.key, { quantity: Math.max(0, Number(e.target.value)) })} />
                         {i.qtyHint && <p className="text-muted-foreground mt-1 text-xs">{i.qtyHint === 'inferred' ? 'Mesma duração do pedido' : 'Padrão do item'}</p>}
                       </TD>
                       <TD className="text-muted-foreground px-2">{unitLabel(i.unit)}</TD>
@@ -449,6 +472,7 @@ export default function NewQuotePage() {
               <div className="flex justify-between border-t pt-3 text-base font-semibold"><dt>Valor total</dt><dd data-testid="total">{formatCurrency(total)}</dd></div>
             </dl>
             {error && <p role="alert" className="text-destructive text-sm">{error}</p>}
+            {Object.values(fieldErrors).some(Boolean) && <p className="text-destructive text-sm">Revise os campos destacados em vermelho.</p>}
             <Button onClick={save} disabled={saving}>Gerar orçamento</Button>
           </Card>
         </aside>

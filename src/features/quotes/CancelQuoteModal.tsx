@@ -61,7 +61,7 @@ function CancelForm({ quote, onClose, onCanceled }: { quote: Quote; onClose: () 
           ))}
         </Select>
       </Field>
-      <Field label="Motivo do cancelamento" htmlFor="cancel-reason" error={error ?? undefined}>
+      <Field label="Motivo do cancelamento" htmlFor="cancel-reason" error={error ?? undefined} required>
         <Textarea
           id="cancel-reason"
           value={reason}

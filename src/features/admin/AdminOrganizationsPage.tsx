@@ -186,7 +186,7 @@ export default function AdminOrganizationsPage() {
         ) : (
           <form onSubmit={submit} noValidate className="space-y-4">
             {errors.form && <div role="alert" className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-sm">{errors.form}</div>}
-            <Field label="Nome da empresa" htmlFor="org-name" error={errors.name}>
+            <Field label="Nome da empresa" htmlFor="org-name" error={errors.name} required>
               <Input id="org-name" value={v.name} onChange={set('name')} />
             </Field>
             <Field label="Segmento" htmlFor="org-niche">
@@ -197,10 +197,10 @@ export default function AdminOrganizationsPage() {
                 ))}
               </Select>
             </Field>
-            <Field label="Nome do proprietário" htmlFor="org-owner" error={errors.ownerName}>
+            <Field label="Nome do proprietário" htmlFor="org-owner" error={errors.ownerName} required>
               <Input id="org-owner" value={v.ownerName} onChange={set('ownerName')} />
             </Field>
-            <Field label="E-mail do proprietário" htmlFor="org-owner-email" error={errors.ownerEmail}>
+            <Field label="E-mail do proprietário" htmlFor="org-owner-email" error={errors.ownerEmail} required>
               <Input id="org-owner-email" type="email" value={v.ownerEmail} onChange={set('ownerEmail')} />
             </Field>
             <div className="flex justify-end gap-2">

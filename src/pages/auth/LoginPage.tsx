@@ -54,10 +54,10 @@ export default function LoginPage() {
             {errors.form}
           </div>
         )}
-        <Field label="E-mail" htmlFor="email" error={errors.email}>
+        <Field label="E-mail" htmlFor="email" error={errors.email} required>
           <Input id="email" type="email" placeholder="voce@empresa.com" value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
-        <Field label="Senha" htmlFor="password" error={errors.password}>
+        <Field label="Senha" htmlFor="password" error={errors.password} required>
           <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
         </Field>
         <div className="flex items-center justify-between text-sm">

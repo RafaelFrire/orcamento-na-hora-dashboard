@@ -31,6 +31,7 @@ export default function AdminOrganizationPage() {
   const detail = useApi(() => adminService.organization(id), [id])
   const [renameOpen, setRenameOpen] = useState(false)
   const [newName, setNewName] = useState('')
+  const [renameError, setRenameError] = useState('')
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [link, setLink] = useState<{ token: string; name: string; title: string } | null>(null)
@@ -66,7 +67,8 @@ export default function AdminOrganizationPage() {
 
   function submitRename(e: FormEvent) {
     e.preventDefault()
-    if (newName.trim().length < 2) return
+    if (newName.trim().length < 2) return setRenameError('Informe o nome da empresa (mín. 2 letras).')
+    setRenameError('')
     void update({ name: newName.trim() }, 'Nome atualizado.')
   }
 
@@ -260,12 +262,12 @@ export default function AdminOrganizationPage() {
 
       <Modal open={renameOpen} onOpenChange={setRenameOpen} title="Editar nome da empresa" description="O nome aparece para toda a equipe.">
         <form onSubmit={submitRename} noValidate className="space-y-4">
-          <Field label="Nome da empresa" htmlFor="rename-org">
-            <Input id="rename-org" value={newName} onChange={(e) => setNewName(e.target.value)} />
+          <Field label="Nome da empresa" htmlFor="rename-org" error={renameError || undefined} required>
+            <Input id="rename-org" value={newName} onChange={(e) => { setNewName(e.target.value); setRenameError('') }} />
           </Field>
           <div className="flex justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => setRenameOpen(false)}>Cancelar</Button>
-            <Button type="submit" disabled={busy === 'org' || newName.trim().length < 2}>Salvar</Button>
+            <Button type="submit" disabled={busy === 'org'}>Salvar</Button>
           </div>
         </form>
       </Modal>

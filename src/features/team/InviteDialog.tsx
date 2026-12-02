@@ -78,10 +78,10 @@ export function InviteDialog({ open, onOpenChange, title = 'Convidar funcionári
               {errors.form}
             </div>
           )}
-          <Field label="Nome" htmlFor="inv-name" error={errors.name}>
+          <Field label="Nome" htmlFor="inv-name" error={errors.name} required>
             <Input id="inv-name" value={v.name} onChange={(e) => setV((s) => ({ ...s, name: e.target.value }))} />
           </Field>
-          <Field label="E-mail" htmlFor="inv-email" error={errors.email}>
+          <Field label="E-mail" htmlFor="inv-email" error={errors.email} required>
             <Input id="inv-email" type="email" value={v.email} onChange={(e) => setV((s) => ({ ...s, email: e.target.value }))} />
           </Field>
           {allowRole && (

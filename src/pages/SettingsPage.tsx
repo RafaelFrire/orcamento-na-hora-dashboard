@@ -154,7 +154,7 @@ export default function SettingsPage() {
                   <h2 className="text-lg font-semibold">Empresa</h2>
                   <p className="text-muted-foreground -mt-3 text-sm">Estes dados aparecem como emitente no PDF do orçamento.</p>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Nome da empresa" htmlFor="fantasia" error={errors.companyName}><Input id="fantasia" value={form.companyName} onChange={set('companyName')} disabled={!canEdit} /></Field>
+                    <Field label="Nome da empresa" htmlFor="fantasia" error={errors.companyName} required><Input id="fantasia" value={form.companyName} onChange={set('companyName')} disabled={!canEdit} /></Field>
                     <Field label="CNPJ / CPF" htmlFor="cnpj" error={errors.document}><Input id="cnpj" value={form.document} onChange={set('document')} disabled={!canEdit} /></Field>
                     <Field label="Telefone" htmlFor="tel" error={errors.phone}><Input id="tel" value={form.phone} onChange={set('phone')} disabled={!canEdit} /></Field>
                     <Field label="E-mail" htmlFor="emp-email" error={errors.email}><Input id="emp-email" value={form.email} onChange={set('email')} disabled={!canEdit} /></Field>
@@ -168,13 +168,13 @@ export default function SettingsPage() {
                 <>
                   <h2 className="text-lg font-semibold">Personalização de orçamento</h2>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="Cor principal" htmlFor="pdf-color" error={errors.primaryColor}>
+                    <Field label="Cor principal" htmlFor="pdf-color" error={errors.primaryColor} required>
                       <div className="flex items-center gap-2">
                         <input type="color" aria-label="Seletor de cor" className="size-9 shrink-0 cursor-pointer rounded border" value={/^#[0-9a-fA-F]{6}$/.test(form.primaryColor) ? form.primaryColor : '#1F4E79'} onChange={set('primaryColor')} disabled={!canEdit} />
                         <Input id="pdf-color" value={form.primaryColor} onChange={set('primaryColor')} disabled={!canEdit} />
                       </div>
                     </Field>
-                    <Field label="Validade padrão (dias)" htmlFor="pdf-days" error={errors.validityDays}>
+                    <Field label="Validade padrão (dias)" htmlFor="pdf-days" error={errors.validityDays} required>
                       <Input id="pdf-days" type="number" min={1} max={365} value={form.validityDays} onChange={set('validityDays')} disabled={!canEdit} />
                     </Field>
                   </div>

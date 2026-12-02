@@ -253,14 +253,14 @@ export default function CatalogPage() {
       <Modal open={!!editing} onOpenChange={(o) => !o && setEditing(null)} title={editing === 'new' ? 'Adicionar item' : 'Editar item'} description="Dados do produto ou serviço.">
         <form onSubmit={submit} noValidate className="space-y-4">
           {errors.form && <div role="alert" className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-sm">{errors.form}</div>}
-          <Field label="Nome" htmlFor="p-name" error={errors.name}>
+          <Field label="Nome" htmlFor="p-name" error={errors.name} required>
             <Input id="p-name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           </Field>
           <Field label="Descrição" htmlFor="p-desc">
             <Textarea id="p-desc" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} />
           </Field>
           {segmentList.length === 0 ? (
-            <Field label="Novo segmento" htmlFor="p-newseg" error={errors.segment}>
+            <Field label="Novo segmento" htmlFor="p-newseg" error={errors.segment} required>
               <div className="flex gap-2">
                 <Input id="p-newseg" placeholder="Ex.: Serviços" value={newSegment} onChange={(e) => setNewSegment(e.target.value)} />
                 <Button type="button" variant="outline" onClick={createSegment}>Criar segmento</Button>
@@ -269,7 +269,7 @@ export default function CatalogPage() {
             </Field>
           ) : (
             <div className="grid grid-cols-2 gap-3">
-              <Field label="Segmento" htmlFor="p-seg" error={errors.segment}>
+              <Field label="Segmento" htmlFor="p-seg" error={errors.segment} required>
                 <Select id="p-seg" value={form.segmentId} onChange={(e) => setForm({ ...form, segmentId: e.target.value, categoryId: '' })}>
                   {segmentList.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
                 </Select>
@@ -306,7 +306,7 @@ export default function CatalogPage() {
             </Field>
           )}
           <div className="grid grid-cols-2 gap-3">
-            <Field label="Preço" htmlFor="p-price" error={errors.price}>
+            <Field label="Preço" htmlFor="p-price" error={errors.price} required>
               <Input id="p-price" type="number" min={0} step="0.01" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} />
             </Field>
             <Field label="Unidade" htmlFor="p-unit">

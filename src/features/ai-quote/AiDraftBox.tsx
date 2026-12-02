@@ -101,6 +101,7 @@ export function AiDraftBox({
       <Textarea
         aria-label={conversation ? 'Observação extra para a IA' : 'Pedido do cliente'}
         maxLength={4000}
+        aria-invalid={!!error && !conversation && !text.trim() ? true : undefined}
         value={text}
         onChange={(e) => setText(e.target.value)}
         placeholder={

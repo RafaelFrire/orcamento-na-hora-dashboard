@@ -237,13 +237,13 @@ export default function WhatsAppPage() {
             <ConnectGuide />
             <form onSubmit={submit} noValidate data-tour="wa-form" className="max-w-xl space-y-4">
               {errors.form && <div role="alert" className="bg-destructive/10 text-destructive rounded-md px-3 py-2 text-sm">{errors.form}</div>}
-              <Field label="Phone number ID" htmlFor="wa-phone" error={errors.phoneNumberId}>
+              <Field label="Phone number ID" htmlFor="wa-phone" error={errors.phoneNumberId} required>
                 <Input id="wa-phone" inputMode="numeric" value={form.phoneNumberId} onChange={(e) => setForm({ ...form, phoneNumberId: e.target.value })} />
               </Field>
-              <Field label="WhatsApp Business Account ID" htmlFor="wa-waba" error={errors.wabaId}>
+              <Field label="WhatsApp Business Account ID" htmlFor="wa-waba" error={errors.wabaId} required>
                 <Input id="wa-waba" inputMode="numeric" value={form.wabaId} onChange={(e) => setForm({ ...form, wabaId: e.target.value })} />
               </Field>
-              <Field label="Token de acesso" htmlFor="wa-token" error={errors.accessToken}>
+              <Field label="Token de acesso" htmlFor="wa-token" error={errors.accessToken} required>
                 <Input id="wa-token" type="password" autoComplete="off" value={form.accessToken} onChange={(e) => setForm({ ...form, accessToken: e.target.value })} />
               </Field>
               <div className="flex gap-2">

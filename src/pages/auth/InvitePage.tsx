@@ -86,7 +86,7 @@ export default function InvitePage() {
               <Input id="inv-email" type="email" value={invitation.email} readOnly />
             </Field>
             {invitation.type === 'INVITE' && !invitation.hasAccount && (
-              <Field label="Seu nome" htmlFor="inv-name" error={errors.name}>
+              <Field label="Seu nome" htmlFor="inv-name" error={errors.name} required>
                 <Input id="inv-name" value={v.name ?? invitation.name} onChange={set('name')} />
               </Field>
             )}
@@ -94,7 +94,7 @@ export default function InvitePage() {
               <Input id="inv-pass" type="password" autoComplete={invitation.hasAccount && invitation.type === 'INVITE' ? 'current-password' : 'new-password'} value={v.password} onChange={set('password')} />
             </Field>
             {(invitation.type === 'RESET' || !invitation.hasAccount) && (
-              <Field label="Confirmar senha" htmlFor="inv-confirm" error={errors.confirm}>
+              <Field label="Confirmar senha" htmlFor="inv-confirm" error={errors.confirm} required>
                 <Input id="inv-confirm" type="password" autoComplete="new-password" value={v.confirm} onChange={set('confirm')} />
               </Field>
             )}

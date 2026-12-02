@@ -239,7 +239,17 @@ describe('gerador de orçamento', () => {
     installFakeApi()
     renderApp('/orcamentos/novo')
     await userEvent.click(await screen.findByRole('button', { name: 'Gerar orçamento' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('Selecione um cliente')
+    // Todos os problemas aparecem de uma vez, cada um junto do seu campo.
+    const alerts = screen.getAllByRole('alert').map((a) => a.textContent)
+    expect(alerts).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining('Selecione um cliente'),
+        expect.stringContaining('Informe a data e o horário do serviço'),
+        expect.stringContaining('Adicione ao menos um item'),
+      ]),
+    )
+    expect(screen.getByLabelText('Pesquisar cliente')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText(/Data e horário do serviço/)).toHaveAttribute('aria-invalid', 'true')
   })
 
   it('fluxo completo calcula total e cria o orçamento na API', async () => {
@@ -1211,7 +1221,14 @@ describe('data do serviço obrigatória no gerador', () => {
     await userEvent.click(await screen.findByRole('button', { name: /Adicionar Consultoria técnica/ }))
     await userEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Informe a data e o horário do serviço')
+    const field = screen.getByLabelText(/Data e horário do serviço/)
+    expect(field).toHaveAttribute('aria-invalid', 'true')
+    expect(field).toHaveAttribute('aria-required', 'true')
     expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/quotes'))).toBe(false)
+    // Preencher a data limpa o erro.
+    fireEvent.change(field, { target: { value: '2026-11-30T09:00' } })
+    expect(field).not.toHaveAttribute('aria-invalid')
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 
