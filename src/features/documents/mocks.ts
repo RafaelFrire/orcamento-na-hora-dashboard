@@ -10,9 +10,9 @@ export const defaultBranding: Branding = {
   email: 'contato@atelierprime.com.br',
   address: 'Av. Paulista, 1000 — São Paulo/SP',
   website: 'www.atelierprime.com.br',
-  primary: '#17191d',
+  primary: '#070B14',
   secondary: '#3a3d44',
-  accent: '#c5a059',
+  accent: '#F28A0B',
   font: 'playfair',
   style: 'premium',
 }

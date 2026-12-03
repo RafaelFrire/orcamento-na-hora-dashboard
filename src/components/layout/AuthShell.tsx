@@ -112,7 +112,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
   return (
     <ToastProvider>
       <div className="grid h-screen grid-cols-1 lg:grid-cols-[1.15fr_1fr]">
-        <section className="bg-sidebar relative hidden flex-col justify-between overflow-hidden p-12 lg:flex text-white">
+        <section className="on-dark bg-sidebar relative hidden flex-col justify-between overflow-hidden p-12 lg:flex text-white">
           <div className="absolute -top-40 -right-40 size-[480px] rounded-full bg-[#FFB51B]/15 blur-3xl" />
           <div className="absolute -bottom-48 -left-32 size-[420px] rounded-full bg-[#F28A0B]/10 blur-3xl" />
           <Logo className="relative" />

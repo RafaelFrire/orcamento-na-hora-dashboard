@@ -119,3 +119,9 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Modo claro: o dourado da marca tem pouco contraste como cor de texto sobre marfim;
+   textos/links/ícones em destaque usam um âmbar mais escuro. Menu lateral e painéis escuros mantêm o dourado. */
+:root:not(.dark) .text-primary:not(aside *):not(.on-dark *) {
+  color: #b45f00;
+}
