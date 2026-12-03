@@ -15,15 +15,15 @@ import type { CalendarEntry } from '@/types'
 import { dayKey, relativeDayLabel, timeLabel, todayKey, windowFrom } from './dates'
 
 const RANGES = [
-  { value: 'today', label: 'Hoje', days: 1 },
   { value: 'week', label: 'Próximos 7 dias', days: 7 },
+  { value: 'today', label: 'Hoje', days: 1 },
 ] as const
 
 const MAX_ROWS = 6
 
 /** Agenda resumida do dashboard: serviços de hoje ou dos próximos 7 dias. */
 export function AgendaCard() {
-  const [range, setRange] = useState<(typeof RANGES)[number]['value']>('today')
+  const [range, setRange] = useState<(typeof RANGES)[number]['value']>('week')
   const today = todayKey()
   const days = RANGES.find((r) => r.value === range)!.days
   const { from, to } = windowFrom(today, days)

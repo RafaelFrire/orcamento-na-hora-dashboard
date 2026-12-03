@@ -2,6 +2,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { todayKey } from '@/features/calendar/dates'
 import { goTo } from '@/lib/navigation'
 
 import { installFakeApi, makeDb } from './fakeApi'
@@ -13,6 +14,13 @@ afterEach(() => {
   vi.unstubAllGlobals()
   localStorage.clear()
 })
+
+/** Escolhe "hoje" às 09:00 no seletor de data do gerador. */
+async function pickServiceDate() {
+  await userEvent.click(screen.getByLabelText(/Data e horário do serviço/))
+  await userEvent.click(await screen.findByRole('button', { name: 'Hoje' }))
+  fireEvent.change(screen.getByLabelText('Horário'), { target: { value: '09:00' } })
+}
 
 describe('autenticação', () => {
   it('rota protegida redireciona para o login sem sessão', async () => {
@@ -265,13 +273,13 @@ describe('gerador de orçamento', () => {
     await userEvent.type(qty, '3')
     expect(screen.getByTestId('total').textContent).toMatch(/660,00/)
 
-    fireEvent.change(screen.getByLabelText(/Data e horário do serviço/), { target: { value: '2026-11-30T09:00' } })
+    await pickServiceDate()
     await userEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }))
     expect(await screen.findByText(/ORC-0003 gerado!/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Enviar ao cliente/ })).toBeInTheDocument()
 
     const post = calls.find((c) => c.method === 'POST' && c.path.endsWith('/quotes'))!
-    expect(post.body).toEqual({ customerId: 'c2', scheduledAt: '2026-11-30T09:00:00-03:00', items: [{ catalogItemId: 'p1', quantity: '3' }] })
+    expect(post.body).toEqual({ customerId: 'c2', scheduledAt: `${todayKey()}T09:00:00-03:00`, items: [{ catalogItemId: 'p1', quantity: '3' }] })
   })
 
   it('preenche o rascunho com IA, sinaliza o que veio da IA e só salva ao gerar', async () => {
@@ -292,14 +300,14 @@ describe('gerador de orçamento', () => {
     expect(screen.getByLabelText('Endereço do serviço')).toHaveValue('Rua das Palmeiras, 120, apto 31')
     // A frase da IA vira dica; a data de verdade é o dono quem informa.
     expect(screen.getByText(/A IA entendeu: “sábado, dia 5, às 9h”/)).toBeInTheDocument()
-    expect(screen.getByLabelText(/Data e horário do serviço/)).toHaveValue('')
+    expect(screen.getByLabelText(/Data e horário do serviço/)).toHaveTextContent('Escolha a data')
     expect(calls.some((c) => c.method === 'POST' && c.path === '/organizations/org1/quotes')).toBe(false)
     expect(db.aiDrafts).toHaveLength(1)
 
     // Pendência bloqueia a geração até ser resolvida.
     const pendencias = screen.getByRole('region', { name: 'Pendências da IA' })
     expect(within(pendencias).getByText(/um drone/)).toBeInTheDocument()
-    fireEvent.change(screen.getByLabelText(/Data e horário do serviço/), { target: { value: '2026-11-30T09:00' } })
+    await pickServiceDate()
     await userEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }))
     expect(screen.getByRole('alert')).toHaveTextContent('Resolva ou descarte')
 
@@ -315,7 +323,7 @@ describe('gerador de orçamento', () => {
       customerDocument: '529.982.247-25',
       customerEmail: 'marina.obra@email.com',
       serviceAddress: 'Rua das Palmeiras, 120, apto 31',
-      scheduledAt: '2026-11-30T09:00:00-03:00',
+      scheduledAt: `${todayKey()}T09:00:00-03:00`,
       items: [{ catalogItemId: 'p1', quantity: '3' }],
     })
   })
@@ -329,7 +337,7 @@ describe('gerador de orçamento', () => {
     await userEvent.clear(address)
     await userEvent.type(address, 'Av. Brasil, 800')
     await userEvent.click(within(screen.getByRole('region', { name: 'Pendências da IA' })).getByRole('button', { name: 'Descartar' }))
-    fireEvent.change(screen.getByLabelText(/Data e horário do serviço/), { target: { value: '2026-11-30T09:00' } })
+    await pickServiceDate()
     await userEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }))
     expect(await screen.findByText(/ORC-0003 gerado!/)).toBeInTheDocument()
     const post = calls.find((c) => c.method === 'POST' && c.path.endsWith('/quotes'))!
@@ -476,7 +484,7 @@ describe('gerador de orçamento', () => {
     const price = screen.getByLabelText('Valor unitário de Consultoria técnica')
     await userEvent.clear(price)
     await userEvent.type(price, '200')
-    fireEvent.change(screen.getByLabelText(/Data e horário do serviço/), { target: { value: '2026-11-30T09:00' } })
+    await pickServiceDate()
     await userEvent.click(screen.getByRole('button', { name: 'Gerar orçamento' }))
     await screen.findByText(/gerado!/)
     const post = calls.find((c) => c.method === 'POST' && c.path.endsWith('/quotes'))!
@@ -1226,14 +1234,14 @@ describe('data do serviço obrigatória no gerador', () => {
     expect(field).toHaveAttribute('aria-required', 'true')
     expect(calls.some((c) => c.method === 'POST' && c.path.endsWith('/quotes'))).toBe(false)
     // Preencher a data limpa o erro.
-    fireEvent.change(field, { target: { value: '2026-11-30T09:00' } })
+    await pickServiceDate()
     expect(field).not.toHaveAttribute('aria-invalid')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 })
 
 describe('agenda no dashboard', () => {
-  it('mostra os serviços de hoje e alterna para os próximos 7 dias', async () => {
+  it('abre nos próximos 7 dias e alterna para hoje', async () => {
     const db = makeDb()
     const q1 = db.quotes.find((q) => q.id === 'q1') as Record<string, unknown>
     q1.scheduledAt = new Date().toISOString()
@@ -1245,18 +1253,19 @@ describe('agenda no dashboard', () => {
     renderApp('/')
     const agenda = await screen.findByRole('region', { name: 'Agenda' })
     const list = await within(agenda).findByRole('list', { name: 'Serviços agendados' })
+    expect(within(agenda).getByRole('button', { name: 'Próximos 7 dias' })).toHaveAttribute('aria-pressed', 'true')
     expect(within(list).getByText(/Marina Costa/)).toBeInTheDocument()
-    expect(within(list).queryByText(/Carlos Pereira/)).not.toBeInTheDocument()
+    expect(within(list).getByText(/Carlos Pereira/)).toBeInTheDocument()
 
-    await userEvent.click(within(agenda).getByRole('button', { name: 'Próximos 7 dias' }))
-    await waitFor(() => expect(within(agenda).getByText(/Carlos Pereira/)).toBeInTheDocument())
+    await userEvent.click(within(agenda).getByRole('button', { name: 'Hoje' }))
+    await waitFor(() => expect(within(agenda).queryByText(/Carlos Pereira/)).not.toBeInTheDocument())
     expect(within(agenda).getByRole('link', { name: 'Abrir calendário' })).toHaveAttribute('href', '/calendario')
   })
 
   it('sem serviços mostra estado vazio', async () => {
     installFakeApi()
     renderApp('/')
-    expect(await screen.findByText('Nada agendado para hoje')).toBeInTheDocument()
+    expect(await screen.findByText('Nada agendado nos próximos 7 dias')).toBeInTheDocument()
   })
 })
 

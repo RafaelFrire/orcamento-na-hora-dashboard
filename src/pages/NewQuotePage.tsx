@@ -9,6 +9,7 @@ import { AiBadge, AiDraftBox, type AiDraftMeta } from '@/features/ai-quote/AiDra
 import { clearWork, dropCachedDraft, loadWork, saveWork, type QuoteDetails, type WorkItem } from '@/features/ai-quote/aiStorage'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
+import { DateTimePicker } from '@/components/ui/date-time-picker'
 import { Field, Textarea } from '@/components/ui/form'
 import { Input } from '@/components/ui/input'
 import { focusFirstInvalid } from '@/lib/focus-invalid'
@@ -166,8 +167,8 @@ export default function NewQuotePage() {
       email: draft.customer.email ?? '',
       address: draft.serviceAddress ?? '',
       schedule: draft.schedule ?? '',
-      // A IA só entende "sábado às 9h"; a data de verdade é o dono quem confirma (e o que ele já marcou fica).
-      scheduledAt: details.scheduledAt,
+      // O que o dono já marcou fica; senão vale a data que a IA resolveu (ele ainda confere no seletor).
+      scheduledAt: details.scheduledAt || draft.scheduledAt || '',
     }
     setDetails(found)
     setDetailsFromAi([found.document, found.email, found.address, found.schedule].some(Boolean))
@@ -353,9 +354,9 @@ export default function NewQuotePage() {
                 <Input id="q-address" maxLength={300} placeholder="Rua, número, complemento, bairro, cidade" value={details.address} onChange={(e) => editDetail('address', e.target.value)} />
               </Field>
               <Field label="Data e horário do serviço" htmlFor="q-scheduled-at" error={fieldErrors.scheduledAt} required>
-                <Input id="q-scheduled-at" type="datetime-local" value={details.scheduledAt} onChange={(e) => editDetail('scheduledAt', e.target.value)} />
-                {details.schedule && !details.scheduledAt && (
-                  <p className="text-muted-foreground mt-1 text-xs">A IA entendeu: “{details.schedule}”. Escolha a data correspondente.</p>
+                <DateTimePicker id="q-scheduled-at" value={details.scheduledAt} onChange={(v) => editDetail('scheduledAt', v)} />
+                {details.schedule && (
+                  <p className="text-muted-foreground mt-1 text-xs">A IA entendeu: “{details.schedule}”. {details.scheduledAt ? 'Confira a data escolhida.' : 'Escolha a data correspondente.'}</p>
                 )}
                 <p className="text-muted-foreground mt-1 text-xs">Obrigatória: é com ela que o orçamento entra no Calendário.</p>
               </Field>

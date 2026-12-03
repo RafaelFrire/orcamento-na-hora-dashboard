@@ -264,6 +264,8 @@ export interface AiQuoteDraft {
   }
   serviceAddress?: string | null
   schedule?: string | null
+  /** Data/horário resolvida pela IA ("AAAA-MM-DDTHH:mm", São Paulo) ou null. */
+  scheduledAt?: string | null
   items: AiDraftItem[]
   unmatched: AiDraftUnmatched[]
   notes: string | null
