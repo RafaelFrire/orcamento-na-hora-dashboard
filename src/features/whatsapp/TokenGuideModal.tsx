@@ -127,7 +127,7 @@ const steps: GuideStep[] = [
     title: 'Crie o usuário com função Admin',
     body: (
       <>
-        Dê um nome (por exemplo, &quot;Orçamento na Hora&quot;) e escolha a função <strong>Admin</strong>. Depois clique em <strong>Criar usuário do sistema</strong>.
+        Dê um nome (por exemplo, &quot;Buritifly&quot;) e escolha a função <strong>Admin</strong>. Depois clique em <strong>Criar usuário do sistema</strong>.
       </>
     ),
     mock: (
@@ -135,7 +135,7 @@ const steps: GuideStep[] = [
         <div className="mx-auto max-w-xs rounded-lg border border-slate-200 p-3 shadow">
           <p className="mb-2 text-sm font-semibold">Criar usuário do sistema</p>
           <p className="mb-1 text-slate-500">Nome</p>
-          <Fake className="mb-2 w-full">Orçamento na Hora</Fake>
+          <Fake className="mb-2 w-full">Buritifly</Fake>
           <p className="mb-1 text-slate-500">Função</p>
           <div className="mb-3">
             <Spot label="Escolha"><Fake className="w-40">Admin ▾</Fake></Spot>

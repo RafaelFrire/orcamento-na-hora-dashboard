@@ -17,7 +17,7 @@ interface Props {
 export function CopyLinkBox({ token, name, message }: Props) {
   const link = inviteLink(token)
   const [copied, setCopied] = useState(false)
-  const text = message ?? `Olá${name ? `, ${name}` : ''}! Segue seu link de acesso ao Orçamento na Hora: ${link}\nO link é pessoal e vale por 72 horas.`
+  const text = message ?? `Olá${name ? `, ${name}` : ''}! Segue seu link de acesso ao Buritifly: ${link}\nO link é pessoal e vale por 72 horas.`
 
   async function copy() {
     try {

@@ -28,7 +28,7 @@ export const tours: PageTourDef[] = [
     next: { to: '/catalogo', label: 'Começar pelo Catálogo' },
     steps: [
       {
-        title: 'Bem-vindo ao Orçamento na Hora',
+        title: 'Bem-vindo ao Buritifly',
         text: 'Cada tela tem uma dica como esta, que aparece só na primeira visita e destaca o que você precisa usar. Para rever depois, clique no ? no topo da página. Vamos começar pelo painel.',
       },
       {

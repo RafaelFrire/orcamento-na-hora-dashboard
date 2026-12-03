@@ -1,4 +1,4 @@
-// Cliente HTTP da API do Orçamento na Hora (Express + Prisma + PostgreSQL).
+// Cliente HTTP da API do Buritifly (Express + Prisma + PostgreSQL).
 //
 // Com VITE_API_URL vazio, as chamadas vão para a mesma origem em `/api/...`
 // (em desenvolvimento o Vite faz proxy para a API, sem necessidade de CORS).

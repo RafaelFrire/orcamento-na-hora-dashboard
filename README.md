@@ -1,6 +1,6 @@
-# Orçamento na Hora — Dashboard
+# Buritifly — Dashboard
 
-Front-end do **Orçamento na Hora** (SaaS de orçamentos comerciais). A API está em `../orcamento-na-hora`.
+Front-end do **Buritifly** (SaaS de orçamentos comerciais). A API está em `../orcamento-na-hora`.
 
 **Stack:** React 19, TypeScript, Vite 6, Tailwind CSS 4, shadcn/ui, lucide-react, React Router.
 

@@ -19,7 +19,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               Crie propostas elegantes em poucos cliques, acompanhe aprovações e compartilhe com seus
               clientes pelo WhatsApp.
             </p>
-            <div className="mt-10 w-80 -rotate-2 rounded-xl bg-white p-5 text-[#17191D] shadow-2xl">
+            <div className="mt-10 w-80 -rotate-2 rounded-xl bg-white p-5 text-[#070B14] shadow-2xl">
               <div className="flex items-center justify-between">
                 <FileText className="text-primary size-5" />
                 <span className="text-muted-foreground text-xs">ORC-2026-0048</span>
@@ -41,7 +41,7 @@ export function AuthShell({ children }: { children: ReactNode }) {
               </div>
             </div>
           </div>
-          <p className="text-sidebar-foreground/40 relative text-xs">© 2026 Orçamento na Hora</p>
+          <p className="text-sidebar-foreground/40 relative text-xs">© 2026 Buritifly</p>
         </section>
         <section className="bg-background flex items-center justify-center p-10">
           <div className="bg-card w-full max-w-md rounded-xl border p-8 shadow-sm">{children}</div>

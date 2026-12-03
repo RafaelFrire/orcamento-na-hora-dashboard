@@ -1094,7 +1094,7 @@ describe('tour assistido por página', () => {
   it('abre na primeira visita, avança, e pular marca só esta página como vista', async () => {
     installFakeApi(undefined, { tour: true })
     renderApp('/')
-    expect(await screen.findByText('Bem-vindo ao Orçamento na Hora')).toBeInTheDocument()
+    expect(await screen.findByText('Bem-vindo ao Buritifly')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Próximo' }))
     expect(screen.getByText('Menu principal')).toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Pular' }))
@@ -1107,7 +1107,7 @@ describe('tour assistido por página', () => {
     installFakeApi(undefined, { tour: true })
     renderApp('/clientes')
     expect(await screen.findByText('Cadastre seus clientes')).toBeInTheDocument()
-    expect(screen.queryByText('Bem-vindo ao Orçamento na Hora')).not.toBeInTheDocument()
+    expect(screen.queryByText('Bem-vindo ao Buritifly')).not.toBeInTheDocument()
   })
 
   it('uma página já vista não reabre sozinha', async () => {
@@ -1122,7 +1122,7 @@ describe('tour assistido por página', () => {
     installFakeApi(undefined, { tour: true })
     renderApp('/')
     await userEvent.click(await screen.findByRole('button', { name: 'Não mostrar dicas automáticas' }))
-    expect(screen.queryByText('Bem-vindo ao Orçamento na Hora')).not.toBeInTheDocument()
+    expect(screen.queryByText('Bem-vindo ao Buritifly')).not.toBeInTheDocument()
     expect(localStorage.getItem('product-tour-done:u1')).toBe('1')
   })
 
@@ -1130,7 +1130,7 @@ describe('tour assistido por página', () => {
     installFakeApi()
     renderApp('/')
     await userEvent.click(await screen.findByRole('button', { name: 'Ajuda desta página' }))
-    expect(await screen.findByText('Bem-vindo ao Orçamento na Hora')).toBeInTheDocument()
+    expect(await screen.findByText('Bem-vindo ao Buritifly')).toBeInTheDocument()
   })
 
   it('o último passo sugere a próxima página', async () => {
