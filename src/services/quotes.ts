@@ -36,6 +36,9 @@ export const quotesService = {
   /** Cancela (sem apagar) registrando categoria e motivo. */
   cancel: async (id: string, input: { category: QuoteCancelCategory; reason: string }) =>
     (await http.post<{ quote: Quote }>(orgPath(`/quotes/${id}/cancel`), input)).quote,
+  /** Reaplica o design de documentos vigente ao PDF do orçamento (que guarda o da emissão). */
+  refreshDesign: async (id: string) =>
+    (await http.post<{ quote: Quote }>(orgPath(`/quotes/${id}/refresh-design`))).quote,
   /** Registra se o cliente fechou (WON), não fechou (LOST) ou volta a em aberto (PENDING). */
   setOutcome: async (id: string, outcome: QuoteOutcome) =>
     (await http.patch<{ quote: Quote }>(orgPath(`/quotes/${id}/outcome`), { outcome })).quote,

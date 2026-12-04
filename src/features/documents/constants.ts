@@ -1,8 +1,7 @@
 import type { Branding, FontKey, StylePreset, TemplateCategory } from './types'
 
 export const categories: { key: TemplateCategory; label: string; description: string }[] = [
-  { key: 'servicos', label: 'Tabela de serviços e preços', description: 'Catálogo de serviços, valores e unidades de cobrança.' },
-  { key: 'orcamento', label: 'Orçamentos comerciais', description: 'Proposta completa com itens, descontos e condições.' },
+  { key: 'orcamento', label: 'Orçamentos comerciais', description: 'Propostas completas ou simples (só serviços e valores), com condições e validade.' },
   { key: 'contrato', label: 'Contratos e documentos', description: 'Contratos, termos, garantias e recibos.' },
 ]
 

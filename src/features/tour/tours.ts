@@ -253,7 +253,7 @@ export const tours: PageTourDef[] = [
       {
         target: '[data-tour="plan-usage"]',
         title: 'Seu consumo',
-        text: 'Acompanhe quanto do plano já foi usado. Orçamentos e rascunhos com IA renovam a cada ciclo; usuários e itens do catálogo contam o total da conta.',
+        text: 'Acompanhe quanto do plano já foi usado. Orçamentos e gerações com IA renovam a cada ciclo; usuários e itens do catálogo contam o total da conta.',
       },
       {
         target: '[data-tour="plan-change"]',

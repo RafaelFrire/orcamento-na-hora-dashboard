@@ -138,6 +138,11 @@ export const http = {
     const res = await send('GET', path, { query })
     return res.blob()
   },
+  /** Envia JSON e recebe um binário autenticado (ex.: PDF gerado a partir de um rascunho). */
+  async postBlob(path: string, body: unknown) {
+    const res = await send('POST', path, { body })
+    return res.blob()
+  },
 }
 
 /** Prefixa o caminho com a organização ativa: `/organizations/:id/...`. */

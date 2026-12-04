@@ -41,7 +41,8 @@ describe('página de documentos', () => {
     const name = screen.getByLabelText('Nome comercial')
     await user.clear(name)
     await user.type(name, 'Nova Marca')
-    expect(screen.getAllByText('Nova Marca').length).toBeGreaterThan(0)
+    // A prévia é o PDF real: pede à API um novo PDF com a marca em edição.
+    await waitFor(() => expect((db.previews[db.previews.length - 1] as { branding: { tradeName: string } } | undefined)?.branding.tradeName).toBe('Nova Marca'), { timeout: 3000 })
     expect(screen.getByText('Alterações não salvas')).toBeInTheDocument()
 
     await user.click(screen.getAllByRole('button', { name: /salvar alterações/i })[0])
@@ -55,12 +56,29 @@ describe('página de documentos', () => {
     await screen.findByRole('tab', { name: /^modelos/i })
     const card = screen.getByRole('heading', { name: 'Orçamento resumido' }).closest('.group') as HTMLElement
     await user.click(within(card).getByRole('button', { name: /definir como padrão/i }))
-    expect(within(card).getByText('Padrão')).toBeInTheDocument()
+    expect(within(card).getByText('Em uso nos orçamentos')).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: /conteúdo/i }))
     const body = screen.getByLabelText('Texto da seção 1')
     await user.click(body)
     await user.click(screen.getByRole('button', { name: '{{cliente_nome}}' }))
     expect((body as HTMLTextAreaElement).value).toContain('{{cliente_nome}}')
+  })
+
+  it('novo orçamento personalizado vira o modelo usado nos novos orçamentos e é salvo como padrão', async () => {
+    const user = userEvent.setup()
+    const { db } = setup()
+    await screen.findByRole('tab', { name: /^modelos/i })
+    await user.click(screen.getByRole('button', { name: /novo orçamento/i }))
+
+    const card = screen.getByRole('heading', { name: 'Meu orçamento' }).closest('.group') as HTMLElement
+    expect(within(card).getByText('Em uso nos orçamentos')).toBeInTheDocument()
+
+    await user.click(screen.getAllByRole('button', { name: /salvar alterações/i })[0])
+    await waitFor(() => expect(screen.getByText('Alterações salvas')).toBeInTheDocument(), { timeout: 2000 })
+    const saved = db.documentConfig as { defaults: { orcamento: string }; templates: Array<{ id: string; name: string }> }
+    const mine = saved.templates.find((t) => t.name === 'Meu orçamento')
+    expect(mine).toBeTruthy()
+    expect(saved.defaults.orcamento).toBe(mine!.id)
   })
 })

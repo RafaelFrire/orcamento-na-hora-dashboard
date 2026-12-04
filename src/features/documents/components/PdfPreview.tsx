@@ -1,108 +1,111 @@
-import { Download, Maximize2, X } from 'lucide-react'
+import { Download, Loader2, Maximize2, X } from 'lucide-react'
 import { Dialog as D } from 'radix-ui'
 import { useEffect, useRef, useState } from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
 
 import { Button } from '@/components/ui/button'
+import { errorMessage } from '@/hooks/useApi'
+import { downloadBlob } from '@/services/files'
 
-import { sampleData } from '../mocks'
-import type { Branding, DocumentSettings, DocumentTemplate } from '../types'
-import { PAGE, PdfDocument } from './PdfDocument'
+import { documentService } from '../documentService'
+import type { DocumentConfig, DocumentTemplate } from '../types'
 
 interface Props {
+  config: DocumentConfig
   template: DocumentTemplate
-  branding: Branding
-  settings: DocumentSettings
 }
 
-/** Papel escalado para caber na largura disponível. */
-function ScaledPaper({ template, branding, settings, maxScale = 1 }: Props & { maxScale?: number }) {
-  const box = useRef<HTMLDivElement>(null)
-  const paper = useRef<HTMLDivElement>(null)
-  const [scale, setScale] = useState(0.5)
-  const [height, setHeight] = useState(0)
-  const w = PAGE[settings.orientation].w
+/**
+ * PDF de exemplo gerado pela API com a configuração em edição (mesmo gerador dos
+ * orçamentos reais), no lugar de um desenho aproximado: o que se vê é o que sai.
+ */
+function usePreviewPdf({ config, template }: Props) {
+  const [blob, setBlob] = useState<Blob | null>(null)
+  const [url, setUrl] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const seq = useRef(0)
+
+  // Só o que influencia o PDF; a seleção do cartão em si não deve disparar nova geração.
+  const { branding, settings, templates, defaults } = config
+  const key = JSON.stringify({ branding, settings, templates, defaults, id: template.id })
 
   useEffect(() => {
-    const el = box.current
-    if (!el) return
-    const update = () => setScale(Math.min(maxScale, el.clientWidth / w))
-    update()
-    const ro = new ResizeObserver(update)
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [w, maxScale])
+    const mine = ++seq.current
+    setLoading(true)
+    const timer = setTimeout(() => {
+      documentService
+        .preview({ branding, settings, templates, defaults }, template.id)
+        .then((b) => {
+          if (mine !== seq.current) return
+          setBlob(b)
+          setUrl((old) => {
+            if (old) URL.revokeObjectURL(old)
+            return URL.createObjectURL(new Blob([b], { type: 'application/pdf' }))
+          })
+          setError(null)
+        })
+        .catch((e) => mine === seq.current && setError(errorMessage(e)))
+        .finally(() => mine === seq.current && setLoading(false))
+    }, 600)
+    return () => clearTimeout(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key])
 
-  useEffect(() => {
-    const el = paper.current
-    if (!el) return
-    const ro = new ResizeObserver(() => setHeight(el.offsetHeight))
-    ro.observe(el)
-    return () => ro.disconnect()
-  }, [])
+  useEffect(() => () => setUrl((old) => (old ? (URL.revokeObjectURL(old), null) : old)), [])
 
+  // Contratos e termos saem como anexo: abre direto na página deles.
+  const src = url ? `${url}#toolbar=0&navpanes=0${template.category === 'contrato' ? '&page=2' : ''}` : null
+  return { blob, src, loading, error }
+}
+
+function Frame({ src, landscape, title }: { src: string | null; landscape: boolean; title: string }) {
   return (
-    <div ref={box} className="w-full">
-      <div style={{ width: w * scale, height: height * scale, margin: '0 auto' }} className="overflow-hidden rounded-sm shadow-[0_8px_30px_rgba(23,25,29,0.18)] ring-1 ring-black/5">
-        <div ref={paper} style={{ width: w, transform: `scale(${scale})`, transformOrigin: 'top left' }}>
-          <PdfDocument template={template} branding={branding} settings={settings} data={sampleData} />
-        </div>
-      </div>
+    <div className="bg-background w-full overflow-hidden rounded-sm shadow-[0_8px_30px_rgba(23,25,29,0.18)] ring-1 ring-black/5" style={{ aspectRatio: landscape ? '297 / 210' : '210 / 297' }}>
+      {src ? <iframe title={title} src={src} className="size-full border-0" /> : null}
     </div>
   )
 }
 
-function printPdf({ template, branding, settings }: Props) {
-  const html = renderToStaticMarkup(<PdfDocument template={template} branding={branding} settings={settings} data={sampleData} />)
-  const iframe = document.createElement('iframe')
-  iframe.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0'
-  document.body.appendChild(iframe)
-  const doc = iframe.contentDocument
-  if (!doc) return
-  doc.open()
-  doc.write(`<!doctype html><html><head><meta charset="utf-8"><title>${template.title.replace(/[<>]/g, '')}</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@400;600;700&family=Playfair+Display:wght@400;600;700&display=swap" rel="stylesheet">
-<style>@page{size:A4 ${settings.orientation};margin:0}html,body{margin:0}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}</style>
-</head><body>${html}</body></html>`)
-  doc.close()
-  const go = () => {
-    iframe.contentWindow?.focus()
-    iframe.contentWindow?.print()
-    setTimeout(() => iframe.remove(), 2000)
-  }
-  // aguarda as fontes antes de abrir o diálogo de impressão
-  const fonts = (doc as Document & { fonts?: { ready: Promise<unknown> } }).fonts
-  if (fonts) fonts.ready.then(() => setTimeout(go, 150))
-  else setTimeout(go, 600)
-}
-
 export function PdfPreview(props: Props) {
   const [full, setFull] = useState(false)
+  const { blob, src, loading, error } = usePreviewPdf(props)
+  const landscape = props.config.settings.orientation === 'landscape'
+  const title = `Pré-visualização de ${props.template.name}`
+
+  const download = () => blob && downloadBlob(blob, 'exemplo.pdf')
 
   return (
     <div className="bg-card flex flex-col overflow-hidden rounded-xl border">
       <div className="flex items-center justify-between gap-2 border-b px-4 py-2.5">
         <div>
           <p className="text-sm font-semibold">Pré-visualização</p>
-          <p className="text-muted-foreground text-xs">Atualizada em tempo real · dados de exemplo</p>
+          <p className="text-muted-foreground flex items-center gap-1.5 text-xs">
+            {loading && <Loader2 className="size-3 animate-spin" />}
+            PDF real · dados de exemplo
+          </p>
         </div>
         <div className="flex gap-1">
-          <Button variant="ghost" size="icon-sm" aria-label="Tela cheia" title="Visualizar em tela cheia" onClick={() => setFull(true)}>
+          <Button variant="ghost" size="icon-sm" aria-label="Tela cheia" title="Visualizar em tela cheia" disabled={!src} onClick={() => setFull(true)}>
             <Maximize2 />
           </Button>
-          <Button variant="ghost" size="icon-sm" aria-label="Baixar PDF de exemplo" title="Baixar PDF de exemplo" onClick={() => printPdf(props)}>
+          <Button variant="ghost" size="icon-sm" aria-label="Baixar PDF de exemplo" title="Baixar PDF de exemplo" disabled={!blob} onClick={download}>
             <Download />
           </Button>
         </div>
       </div>
       <div className="bg-muted/70 max-h-[calc(100vh-14rem)] overflow-y-auto p-4">
-        <ScaledPaper {...props} />
+        {error && (
+          <p role="alert" className="text-destructive mb-3 text-xs">
+            Não foi possível atualizar a prévia: {error}
+          </p>
+        )}
+        {src ? <Frame src={src} landscape={landscape} title={title} /> : <div className="text-muted-foreground flex aspect-[210/297] items-center justify-center text-xs">{loading ? 'Gerando prévia…' : 'Prévia indisponível.'}</div>}
       </div>
       <div className="flex gap-2 border-t p-3">
-        <Button variant="outline" size="sm" className="flex-1" onClick={() => setFull(true)}>
+        <Button variant="outline" size="sm" className="flex-1" disabled={!src} onClick={() => setFull(true)}>
           <Maximize2 /> Tela cheia
         </Button>
-        <Button variant="outline" size="sm" className="flex-1" onClick={() => printPdf(props)}>
+        <Button variant="outline" size="sm" className="flex-1" disabled={!blob} onClick={download}>
           <Download /> Baixar PDF de exemplo
         </Button>
       </div>
@@ -114,10 +117,10 @@ export function PdfPreview(props: Props) {
             <div className="flex items-center justify-between px-5 py-3 text-white">
               <div>
                 <D.Title className="text-sm font-semibold">{props.template.name}</D.Title>
-                <D.Description className="text-xs text-white/60">Pré-visualização com dados de exemplo</D.Description>
+                <D.Description className="text-xs text-white/60">PDF real com dados de exemplo</D.Description>
               </div>
               <div className="flex items-center gap-2">
-                <Button size="sm" onClick={() => printPdf(props)}>
+                <Button size="sm" disabled={!blob} onClick={download}>
                   <Download /> Baixar PDF de exemplo
                 </Button>
                 <D.Close asChild>
@@ -127,11 +130,7 @@ export function PdfPreview(props: Props) {
                 </D.Close>
               </div>
             </div>
-            <div className="flex-1 overflow-auto px-6 pb-8">
-              <div className="mx-auto max-w-[1000px]">
-                <ScaledPaper {...props} />
-              </div>
-            </div>
+            <div className="flex-1 px-6 pb-6">{src && <iframe title={`${title} em tela cheia`} src={src} className="size-full rounded-md border-0 bg-white" />}</div>
           </D.Content>
         </D.Portal>
       </D.Root>

@@ -117,7 +117,7 @@ export function AiDraftBox({
           {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}{' '}
           {loading ? (conversation ? 'Analisando conversa...' : 'Gerando rascunho...') : again ? 'Gerar novamente' : conversation ? 'Analisar conversa' : 'Gerar rascunho'}
         </Button>
-        {again && !loading && <span className="text-muted-foreground text-xs">Gerar novamente conta como um novo rascunho do plano.</span>}
+        {again && !loading && <span className="text-muted-foreground text-xs">Gerar novamente conta como uma nova geração com IA do plano.</span>}
       </div>
     </Card>
   )

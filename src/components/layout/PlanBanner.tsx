@@ -31,7 +31,7 @@ function planNotice(plan: PlanUsage) {
   }
   const ai = plan.aiDrafts
   if (ai && ai.used >= ai.limit) {
-    return { tone: 'warning' as const, text: `Você usou os ${ai.limit} rascunhos com IA do plano ${plan.label}. O preenchimento manual continua disponível.` }
+    return { tone: 'warning' as const, text: `Você usou os ${ai.limit} gerações com IA do plano ${plan.label}. O preenchimento manual continua disponível.` }
   }
   if (plan.plan === 'TRIAL') {
     const days = plan.daysLeft ?? 0

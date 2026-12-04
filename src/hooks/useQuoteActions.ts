@@ -21,6 +21,14 @@ export function useQuoteActions() {
         toast(errorMessage(e))
       }
     },
+    async refreshDesign(q: { id: string; number: number }) {
+      try {
+        await quotesService.refreshDesign(q.id)
+        toast(`Design de ${formatQuoteNumber(q.number)} atualizado. O PDF já usa o modelo atual.`)
+      } catch (e) {
+        toast(errorMessage(e))
+      }
+    },
     async viewPdf(q: { id: string }) {
       const tab = openTab()
       try {

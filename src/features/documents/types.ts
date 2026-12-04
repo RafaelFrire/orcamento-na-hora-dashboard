@@ -1,4 +1,4 @@
-export type TemplateCategory = 'servicos' | 'orcamento' | 'contrato'
+export type TemplateCategory = 'orcamento' | 'contrato'
 
 export type TemplateKind = 'price-table' | 'quote' | 'contract' | 'terms' | 'warranty' | 'receipt' | 'custom'
 

@@ -17,6 +17,18 @@ export const documentService = {
     return fromApi(config)
   },
 
+  /** PDF de exemplo com a configuração em edição (não salva nada). */
+  preview(config: Pick<DocumentConfig, 'branding' | 'settings' | 'templates' | 'defaults'>, templateId: string) {
+    const { branding, settings, templates, defaults } = config
+    return http.postBlob(orgPath('/document-config/preview'), {
+      branding,
+      settings,
+      defaults,
+      templateId,
+      templates: templates.map((t) => ({ id: t.id, name: t.name, description: t.description, category: t.category, kind: t.kind, title: t.title, sections: t.sections })),
+    })
+  },
+
   /** Salva o estado completo e devolve a versão normalizada pelo servidor. */
   async save(config: DocumentConfig): Promise<DocumentConfig> {
     const { branding, settings, templates, defaults } = config

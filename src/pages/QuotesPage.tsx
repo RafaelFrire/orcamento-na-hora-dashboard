@@ -1,4 +1,4 @@
-import { Ban, CheckCheck, CheckCircle2, Clock, CircleDashed, Download, Eye, FileSearch, FileText, MoreHorizontal, Search, Send, XCircle } from 'lucide-react'
+import { Ban, CheckCheck, CheckCircle2, Clock, CircleDashed, Download, Eye, FileSearch, FileText, MoreHorizontal, RefreshCw, Search, Send, XCircle } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 
@@ -187,6 +187,7 @@ export default function QuotesPage() {
                             <DropdownMenuItem onSelect={() => setViewing(row)}><Eye /> Visualizar</DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => actions.viewPdf(row)}><FileText /> Abrir PDF</DropdownMenuItem>
                             <DropdownMenuItem onSelect={() => actions.download(row)}><Download /> Baixar PDF</DropdownMenuItem>
+                            <DropdownMenuItem onSelect={() => actions.refreshDesign(row)}><RefreshCw /> Atualizar design</DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem disabled={row.status === 'CANCELED'} onSelect={() => setSendingQuote(row)}><Send /> Enviar ao cliente</DropdownMenuItem>
                             {row.status === 'ACTIVE' && (

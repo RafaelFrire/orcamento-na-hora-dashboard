@@ -98,7 +98,7 @@ export default function DocumentsPage() {
           </Card>
 
           <div className="xl:sticky xl:top-0">
-            <PdfPreview template={selected} branding={config.branding} settings={config.settings} />
+            <PdfPreview template={selected} config={config} />
           </div>
         </div>
       )}

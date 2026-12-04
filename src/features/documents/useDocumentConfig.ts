@@ -136,6 +136,27 @@ export function useDocumentConfig() {
     [patch],
   )
 
+  /**
+   * Novo orçamento personalizado: parte de uma cópia do orçamento padrão atual e já
+   * passa a ser o modelo usado nos novos orçamentos (a estrela pode ser trocada depois).
+   */
+  const createQuote = useCallback(
+    () =>
+      patch((c) => {
+        const base = c.templates.find((t) => t.id === c.defaults.orcamento) ?? c.templates.find((t) => t.category === 'orcamento')
+        if (!base) return c
+        const copy: DocumentTemplate = {
+          ...base,
+          id: `tpl-${uid()}`,
+          name: 'Meu orçamento',
+          builtIn: false,
+          sections: base.sections.map((s) => ({ ...s, id: uid() })),
+        }
+        return { ...c, templates: [...c.templates, copy], defaults: { ...c.defaults, orcamento: copy.id }, selectedId: copy.id }
+      }),
+    [patch],
+  )
+
   const remove = useCallback(
     (id: string) =>
       patch((c) => {
@@ -182,6 +203,7 @@ export function useDocumentConfig() {
     updateSections,
     duplicate,
     createCustom,
+    createQuote,
     remove,
     save,
     discard,

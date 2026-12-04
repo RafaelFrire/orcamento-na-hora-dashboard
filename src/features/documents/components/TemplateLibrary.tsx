@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { Plus, Star } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -11,7 +11,7 @@ import type { TemplateCategory } from '../types'
 import { TemplateCard } from './TemplateCard'
 
 export function TemplateLibrary({ api }: { api: DocumentConfigApi }) {
-  const { config, select, setDefault, duplicate, remove, createCustom } = api
+  const { config, select, setDefault, duplicate, remove, createCustom, createQuote } = api
   const [filter, setFilter] = useState<TemplateCategory | 'all'>('all')
   const [toDelete, setToDelete] = useState<string | null>(null)
 
@@ -37,18 +37,25 @@ export function TemplateLibrary({ api }: { api: DocumentConfigApi }) {
             </button>
           ))}
         </div>
-        <Button size="sm" variant="outline" onClick={() => createCustom(filter === 'all' ? 'contrato' : filter)}>
-          <Plus /> Novo documento
-        </Button>
       </div>
 
       {visible.map((cat) => {
         const list = config.templates.filter((t) => t.category === cat.key)
         return (
           <section key={cat.key} aria-label={cat.label}>
-            <div className="mb-3">
-              <h3 className="text-sm font-semibold">{cat.label}</h3>
-              <p className="text-muted-foreground text-xs">{cat.description}</p>
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <h3 className="text-sm font-semibold">{cat.label}</h3>
+                <p className="text-muted-foreground text-xs">{cat.description}</p>
+                {cat.key === 'orcamento' && (
+                  <p className="text-muted-foreground mt-1 text-xs">
+                    O modelo com a estrela <Star className="inline size-3 fill-current" /> é o usado nos <strong className="text-foreground font-medium">novos orçamentos</strong>. Depois de escolher, clique em salvar.
+                  </p>
+                )}
+              </div>
+              <Button size="sm" variant="outline" onClick={() => (cat.key === 'orcamento' ? createQuote() : createCustom(cat.key))}>
+                <Plus /> {cat.key === 'orcamento' ? 'Novo orçamento' : 'Novo documento'}
+              </Button>
             </div>
             <div className="grid grid-cols-[repeat(auto-fill,minmax(190px,1fr))] gap-3">
               {list.map((t) => (

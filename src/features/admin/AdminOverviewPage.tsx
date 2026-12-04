@@ -34,7 +34,7 @@ export default function AdminOverviewPage() {
         <Kpi icon={Users} label="Usuários" value={String(o.users.total)} />
         <Kpi icon={TrendingUp} label="Receita recorrente (MRR)" value={formatCurrency(centsToReais(o.revenue.mrrCents))} hint={o.revenue.atRiskCents ? `${formatCurrency(centsToReais(o.revenue.atRiskCents))} em atraso` : 'Nenhuma cobrança em atraso'} />
         <Kpi icon={CreditCard} label="Recebido em 30 dias" value={formatCurrency(centsToReais(o.revenue.received30dCents))} hint="Pagamentos aprovados" />
-        <Kpi icon={FileText} label="Orçamentos em 30 dias" value={String(o.activity30d.quotes)} hint={`${o.activity30d.aiDrafts} rascunhos gerados por IA`} />
+        <Kpi icon={FileText} label="Orçamentos em 30 dias" value={String(o.activity30d.quotes)} hint={`${o.activity30d.aiDrafts} gerações com IA`} />
         <Kpi icon={LifeBuoy} label="Chamados abertos" value={String(o.openTickets)} hint="Pedidos dos proprietários" />
       </div>
 

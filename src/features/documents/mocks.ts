@@ -50,26 +50,13 @@ const sec = (p: string, n: number, heading: string, body: string) => ({ id: `${p
 
 export const initialTemplates: DocumentTemplate[] = [
   {
-    id: 'tpl-servicos-catalogo',
-    name: 'Catálogo de serviços',
-    description: 'Tabela organizada por categoria com unidade de cobrança.',
-    category: 'servicos',
-    kind: 'price-table',
-    builtIn: true,
-    title: 'Tabela de serviços e preços',
-    sections: [
-      sec('sc', 1, 'Apresentação', 'A {{empresa_nome}} apresenta sua tabela de serviços vigente em {{data_emissao}}.'),
-      sec('sc', 2, 'Observações', 'Valores "a partir de" dependem de avaliação prévia. Preços sujeitos a reajuste sem aviso prévio.'),
-    ],
-  },
-  {
     id: 'tpl-servicos-simples',
-    name: 'Lista de preços simples',
-    description: 'Versão enxuta, ideal para enviar por WhatsApp.',
-    category: 'servicos',
+    name: 'Orçamento simples',
+    description: 'Apenas serviços e valores, sem quantidade nem unidade. Ideal para enviar por WhatsApp.',
+    category: 'orcamento',
     kind: 'price-table',
     builtIn: true,
-    title: 'Lista de preços',
+    title: 'Orçamento {{numero_orcamento}}',
     sections: [sec('ss', 1, 'Observações', 'Consulte-nos para pacotes e condições especiais.')],
   },
   {
@@ -157,7 +144,6 @@ export const initialConfig: DocumentConfig = {
   settings: defaultSettings,
   templates: initialTemplates,
   defaults: {
-    servicos: 'tpl-servicos-catalogo',
     orcamento: 'tpl-orcamento-completo',
     contrato: 'tpl-contrato-servicos',
   },

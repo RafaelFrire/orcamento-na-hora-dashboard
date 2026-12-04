@@ -76,7 +76,7 @@ export function TemplateCard({ template, branding, selected, isDefault, onSelect
           <h3 className="text-sm leading-tight font-semibold">{template.name}</h3>
           {isDefault && (
             <Badge variant="outline" className="border-primary/50 text-primary shrink-0 gap-1">
-              <Star className="size-3 fill-current" /> Padrão
+              <Star className="size-3 fill-current" /> {template.category === 'orcamento' ? 'Em uso nos orçamentos' : 'Padrão'}
             </Badge>
           )}
         </div>
@@ -84,9 +84,9 @@ export function TemplateCard({ template, branding, selected, isDefault, onSelect
       </div>
       <div className="flex items-center gap-1">
         <Button size="sm" variant={selected ? 'default' : 'outline'} className="flex-1" onClick={onSelect}>
-          {selected ? 'Em edição' : 'Selecionar'}
+          {selected ? 'Em edição' : 'Editar'}
         </Button>
-        <Button size="icon-sm" variant="ghost" aria-label="Definir como padrão" title="Definir como padrão da categoria" disabled={isDefault} onClick={onSetDefault}>
+        <Button size="icon-sm" variant="ghost" aria-label="Definir como padrão" title={template.category === 'orcamento' ? 'Usar nos novos orçamentos' : 'Definir como padrão da categoria'} disabled={isDefault} onClick={onSetDefault}>
           <Star />
         </Button>
         <Button size="icon-sm" variant="ghost" aria-label="Duplicar modelo" title="Duplicar" onClick={onDuplicate}>

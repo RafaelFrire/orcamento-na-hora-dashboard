@@ -43,6 +43,7 @@ export function makeDb() {
   const whatsapp = { connection: null as null | { phoneNumberId: string; wabaId: string; displayPhone: string; verifiedName: string; tokenStatus?: 'OK' | 'INVALID' } }
   const documentConfig = null as null | Record<string, unknown>
   const aiDrafts: unknown[] = []
+  const previews: Array<Record<string, unknown>> = []
   const team = {
     members: [
       { userId: 'u1', name: 'Rafael Sousa', email: 'rafael@acme.com', role: 'OWNER', status: 'ACTIVE', disabledAt: null, lastAccessAt: '2026-11-25T12:00:00.000Z', removalRequested: false, createdAt: '2026-11-01T12:00:00.000Z' },
@@ -63,7 +64,7 @@ export function makeDb() {
   let adminTickets: Array<{ id: string; type: string; urgent: boolean; message: string | null; createdAt: string; organization: { id: string; name: string }; createdBy: { id: string; name: string; email: string } | null; target: { id: string; name: string; email: string } | null }> = [
     { id: 'tk1', type: 'REMOVE_MEMBER', urgent: true, message: 'Saiu da empresa', createdAt: '2026-11-25T12:00:00.000Z', organization: { id: 'org1', name: 'Acme Serviços' }, createdBy: { id: 'u1', name: 'Rafael Sousa', email: 'rafael@acme.com' }, target: { id: 'u2', name: 'Ana Souza', email: 'ana@acme.com' } },
   ]
-  return { team, invitations, get adminOrgs() { return adminOrgs }, set adminOrgs(v) { adminOrgs = v }, get adminTickets() { return adminTickets }, set adminTickets(v) { adminTickets = v }, aiDrafts, customers, segments, categories, items, quotes, conversations, messages, whatsapp, documentConfig }
+  return { previews, team, invitations, get adminOrgs() { return adminOrgs }, set adminOrgs(v) { adminOrgs = v }, get adminTickets() { return adminTickets }, set adminTickets(v) { adminTickets = v }, aiDrafts, customers, segments, categories, items, quotes, conversations, messages, whatsapp, documentConfig }
 }
 
 /** Configuração de documentos como o backend devolve na primeira leitura (catálogo do sistema). */
@@ -376,6 +377,11 @@ export function installFakeApi(db: Db = makeDb(), opts: { authed?: boolean; admi
     if (p === '/document-config' && method === 'PUT') {
       db.documentConfig = { ...body, isDefault: false }
       return json({ config: db.documentConfig })
+    }
+
+    if (p === '/document-config/preview' && method === 'POST') {
+      db.previews.push(body)
+      return Promise.resolve(new Response('%PDF-1.4', { status: 200, headers: { 'Content-Type': 'application/pdf' } }))
     }
 
     // --- WhatsApp ---

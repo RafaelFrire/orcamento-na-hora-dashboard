@@ -71,7 +71,7 @@ function limitsLine(o: PlanOffer) {
   return [
     users === 1 ? '1 usuário' : `${users} usuários`,
     `${quotes} orçamentos/mês`,
-    `${aiDrafts} rascunhos com IA/mês`,
+    `${aiDrafts} gerações com IA/mês`,
     `${catalogItems.toLocaleString('pt-BR')} itens no catálogo`,
   ].join(' · ')
 }
