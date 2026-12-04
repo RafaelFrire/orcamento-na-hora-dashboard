@@ -72,22 +72,29 @@ export function TemplateCard({ template, branding, selected, isDefault, onSelect
         <Thumb template={template} branding={branding} />
       </button>
       <div className="min-w-0 flex-1 px-0.5">
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-sm leading-tight font-semibold">{template.name}</h3>
-          {isDefault && (
-            <Badge variant="outline" className="border-primary/50 text-primary shrink-0 gap-1">
-              <Star className="size-3 fill-current" /> {template.category === 'orcamento' ? 'Em uso nos orçamentos' : 'Padrão'}
-            </Badge>
-          )}
-        </div>
+        {isDefault && (
+          <Badge variant="outline" className="border-primary/50 text-primary mb-1.5 max-w-full gap-1">
+            <Star className="size-3 shrink-0 fill-current" />
+            <span className="truncate">{template.category === 'orcamento' ? 'Em uso nos orçamentos' : 'Padrão'}</span>
+          </Badge>
+        )}
+        <h3 className="text-sm leading-tight font-semibold">{template.name}</h3>
         <p className="text-muted-foreground mt-1 line-clamp-2 text-xs">{template.description}</p>
       </div>
       <div className="flex items-center gap-1">
         <Button size="sm" variant={selected ? 'default' : 'outline'} className="flex-1" onClick={onSelect}>
           {selected ? 'Em edição' : 'Editar'}
         </Button>
-        <Button size="icon-sm" variant="ghost" aria-label="Definir como padrão" title={template.category === 'orcamento' ? 'Usar nos novos orçamentos' : 'Definir como padrão da categoria'} disabled={isDefault} onClick={onSetDefault}>
-          <Star />
+        <Button
+          size="icon-sm"
+          variant="ghost"
+          aria-label={isDefault ? 'Modelo em uso' : 'Definir como padrão'}
+          aria-pressed={isDefault}
+          title={isDefault ? (template.category === 'orcamento' ? 'Em uso nos novos orçamentos' : 'Padrão da categoria') : template.category === 'orcamento' ? 'Usar nos novos orçamentos' : 'Definir como padrão da categoria'}
+          className={cn(isDefault && 'text-primary hover:text-primary cursor-default')}
+          onClick={() => !isDefault && onSetDefault()}
+        >
+          <Star className={cn(isDefault && 'fill-current')} />
         </Button>
         <Button size="icon-sm" variant="ghost" aria-label="Duplicar modelo" title="Duplicar" onClick={onDuplicate}>
           <Copy />
