@@ -84,7 +84,7 @@ export function useDocumentConfig() {
     (id: string) =>
       patch((c) => {
         const t = c.templates.find((x) => x.id === id)
-        return t ? { ...c, defaults: { ...c.defaults, [t.category]: id } } : c
+        return t ? { ...c, defaults: { documento: id } } : c
       }),
     [patch],
   )
@@ -137,13 +137,14 @@ export function useDocumentConfig() {
   )
 
   /**
-   * Novo orçamento personalizado: parte de uma cópia do orçamento padrão atual e já
-   * passa a ser o modelo usado nos novos orçamentos (a estrela pode ser trocada depois).
+   * Novo orçamento personalizado: parte de uma cópia do orçamento em uso (ou do completo) e já
+   * passa a ser o documento em uso (a estrela pode ser trocada depois).
    */
   const createQuote = useCallback(
     () =>
       patch((c) => {
-        const base = c.templates.find((t) => t.id === c.defaults.orcamento) ?? c.templates.find((t) => t.category === 'orcamento')
+        const inUse = c.templates.find((t) => t.id === c.defaults.documento)
+        const base = inUse?.category === 'orcamento' ? inUse : c.templates.find((t) => t.id === 'tpl-orcamento-completo') ?? c.templates.find((t) => t.category === 'orcamento')
         if (!base) return c
         const copy: DocumentTemplate = {
           ...base,
@@ -152,7 +153,7 @@ export function useDocumentConfig() {
           builtIn: false,
           sections: base.sections.map((s) => ({ ...s, id: uid() })),
         }
-        return { ...c, templates: [...c.templates, copy], defaults: { ...c.defaults, orcamento: copy.id }, selectedId: copy.id }
+        return { ...c, templates: [...c.templates, copy], defaults: { documento: copy.id }, selectedId: copy.id }
       }),
     [patch],
   )
@@ -161,9 +162,9 @@ export function useDocumentConfig() {
     (id: string) =>
       patch((c) => {
         const t = c.templates.find((x) => x.id === id)
-        if (!t || t.builtIn || c.defaults[t.category] === id) return c
+        if (!t || t.builtIn || c.defaults.documento === id) return c
         const templates = c.templates.filter((x) => x.id !== id)
-        return { ...c, templates, selectedId: c.selectedId === id ? c.defaults[t.category] : c.selectedId }
+        return { ...c, templates, selectedId: c.selectedId === id ? c.defaults.documento : c.selectedId }
       }),
     [patch],
   )

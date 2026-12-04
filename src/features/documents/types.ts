@@ -59,7 +59,8 @@ export interface DocumentConfig {
   branding: Branding
   settings: DocumentSettings
   templates: DocumentTemplate[]
-  defaults: Record<TemplateCategory, string>
+  /** `documento`: o modelo em uso (um só por empresa) — sai em todo orçamento novo. */
+  defaults: { documento: string }
   selectedId: string
 }
 

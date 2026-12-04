@@ -19,6 +19,9 @@ export function TemplateLibrary({ api }: { api: DocumentConfigApi }) {
 
   return (
     <div className="space-y-6">
+      <p className="text-muted-foreground bg-muted/50 rounded-lg border px-3 py-2 text-xs">
+        <Star className="inline size-3 fill-current" /> O documento marcado com a estrela é o <strong className="text-foreground font-medium">único em uso</strong>: é ele que sai em todo orçamento novo. Pode ser um orçamento ou um contrato. Depois de escolher, clique em salvar.
+      </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="tablist" aria-label="Filtrar por categoria" className="flex flex-wrap gap-1.5">
           {[{ key: 'all' as const, label: 'Todos' }, ...categories.map((c) => ({ key: c.key, label: c.label }))].map((c) => (
@@ -47,11 +50,6 @@ export function TemplateLibrary({ api }: { api: DocumentConfigApi }) {
               <div>
                 <h3 className="text-sm font-semibold">{cat.label}</h3>
                 <p className="text-muted-foreground text-xs">{cat.description}</p>
-                {cat.key === 'orcamento' && (
-                  <p className="text-muted-foreground mt-1 text-xs">
-                    O modelo com a estrela <Star className="inline size-3 fill-current" /> é o usado nos <strong className="text-foreground font-medium">novos orçamentos</strong>. Depois de escolher, clique em salvar.
-                  </p>
-                )}
               </div>
               <Button size="sm" variant="outline" onClick={() => (cat.key === 'orcamento' ? createQuote() : createCustom(cat.key))}>
                 <Plus /> {cat.key === 'orcamento' ? 'Novo orçamento' : 'Novo documento'}
@@ -64,7 +62,7 @@ export function TemplateLibrary({ api }: { api: DocumentConfigApi }) {
                   template={t}
                   branding={config.branding}
                   selected={config.selectedId === t.id}
-                  isDefault={config.defaults[t.category] === t.id}
+                  isDefault={config.defaults.documento === t.id}
                   onSelect={() => select(t.id)}
                   onSetDefault={() => setDefault(t.id)}
                   onDuplicate={() => duplicate(t.id)}

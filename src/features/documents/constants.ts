@@ -2,7 +2,7 @@ import type { Branding, FontKey, StylePreset, TemplateCategory } from './types'
 
 export const categories: { key: TemplateCategory; label: string; description: string }[] = [
   { key: 'orcamento', label: 'Orçamentos comerciais', description: 'Propostas completas ou simples (só serviços e valores), com condições e validade.' },
-  { key: 'contrato', label: 'Contratos e documentos', description: 'Contratos, termos, garantias e recibos.' },
+  { key: 'contrato', label: 'Contratos e documentos', description: 'Contratos, termos, garantias e recibos. Em uso, o PDF sai só com o documento, sem tabela de itens.' },
 ]
 
 export const fonts: Record<FontKey, { label: string; stack: string }> = {
@@ -33,6 +33,14 @@ export const variables: { key: string; label: string; hint: string }[] = [
   { key: 'cliente_nome', label: 'Nome do cliente', hint: 'Nome do cliente do orçamento.' },
   { key: 'cliente_documento', label: 'Documento do cliente', hint: 'CPF ou CNPJ do cliente.' },
   { key: 'cliente_endereco', label: 'Endereço do cliente', hint: 'Endereço completo do cliente.' },
+  { key: 'cliente_telefone', label: 'Telefone do cliente', hint: 'Telefone cadastrado do cliente.' },
+  { key: 'cliente_email', label: 'E-mail do cliente', hint: 'E-mail cadastrado do cliente.' },
+  { key: 'empresa_endereco', label: 'Endereço da empresa', hint: 'Endereço da identidade visual.' },
+  { key: 'empresa_telefone', label: 'Telefone da empresa', hint: 'Telefone da identidade visual.' },
+  { key: 'empresa_email', label: 'E-mail da empresa', hint: 'E-mail da identidade visual.' },
+  { key: 'local_servico', label: 'Local do serviço', hint: 'Endereço onde o serviço será feito.' },
+  { key: 'data_servico', label: 'Data do serviço', hint: 'Data e hora combinadas para o serviço.' },
+  { key: 'validade_orcamento', label: 'Validade', hint: 'Data até a qual o orçamento é válido.' },
   { key: 'data_emissao', label: 'Data de emissão', hint: 'Data em que o documento é gerado.' },
   { key: 'numero_orcamento', label: 'Número do orçamento', hint: 'Numeração sequencial do orçamento.' },
   { key: 'valor_total', label: 'Valor total', hint: 'Soma dos itens já com descontos.' },

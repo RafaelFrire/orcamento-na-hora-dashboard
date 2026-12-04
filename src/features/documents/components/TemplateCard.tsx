@@ -75,7 +75,7 @@ export function TemplateCard({ template, branding, selected, isDefault, onSelect
         {isDefault && (
           <Badge variant="outline" className="border-primary/50 text-primary mb-1.5 max-w-full gap-1">
             <Star className="size-3 shrink-0 fill-current" />
-            <span className="truncate">{template.category === 'orcamento' ? 'Em uso nos orçamentos' : 'Padrão'}</span>
+            <span className="truncate">Em uso</span>
           </Badge>
         )}
         <h3 className="text-sm leading-tight font-semibold">{template.name}</h3>
@@ -88,9 +88,9 @@ export function TemplateCard({ template, branding, selected, isDefault, onSelect
         <Button
           size="icon-sm"
           variant="ghost"
-          aria-label={isDefault ? 'Modelo em uso' : 'Definir como padrão'}
+          aria-label={isDefault ? 'Documento em uso' : 'Usar este documento'}
           aria-pressed={isDefault}
-          title={isDefault ? (template.category === 'orcamento' ? 'Em uso nos novos orçamentos' : 'Padrão da categoria') : template.category === 'orcamento' ? 'Usar nos novos orçamentos' : 'Definir como padrão da categoria'}
+          title={isDefault ? 'Documento em uso: sai em todo orçamento novo' : 'Usar este documento nos novos orçamentos'}
           className={cn(isDefault && 'text-primary hover:text-primary cursor-default')}
           onClick={() => !isDefault && onSetDefault()}
         >

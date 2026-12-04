@@ -143,9 +143,6 @@ export const initialConfig: DocumentConfig = {
   branding: defaultBranding,
   settings: defaultSettings,
   templates: initialTemplates,
-  defaults: {
-    orcamento: 'tpl-orcamento-completo',
-    contrato: 'tpl-contrato-servicos',
-  },
+  defaults: { documento: 'tpl-orcamento-completo' },
   selectedId: 'tpl-orcamento-completo',
 }

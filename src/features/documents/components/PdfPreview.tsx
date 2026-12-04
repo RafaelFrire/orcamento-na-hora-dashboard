@@ -53,8 +53,7 @@ function usePreviewPdf({ config, template }: Props) {
 
   useEffect(() => () => setUrl((old) => (old ? (URL.revokeObjectURL(old), null) : old)), [])
 
-  // Contratos e termos saem como anexo: abre direto na página deles.
-  const src = url ? `${url}#toolbar=0&navpanes=0${template.category === 'contrato' ? '&page=2' : ''}` : null
+  const src = url ? `${url}#toolbar=0&navpanes=0` : null
   return { blob, src, loading, error }
 }
 

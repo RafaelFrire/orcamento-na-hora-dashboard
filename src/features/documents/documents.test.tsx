@@ -55,8 +55,8 @@ describe('página de documentos', () => {
     setup()
     await screen.findByRole('tab', { name: /^modelos/i })
     const card = screen.getByRole('heading', { name: 'Orçamento resumido' }).closest('.group') as HTMLElement
-    await user.click(within(card).getByRole('button', { name: /definir como padrão/i }))
-    expect(within(card).getByText('Em uso nos orçamentos')).toBeInTheDocument()
+    await user.click(within(card).getByRole('button', { name: /usar este documento/i }))
+    expect(within(card).getByText('Em uso')).toBeInTheDocument()
 
     await user.click(screen.getByRole('tab', { name: /conteúdo/i }))
     const body = screen.getByLabelText('Texto da seção 1')
@@ -72,13 +72,13 @@ describe('página de documentos', () => {
     await user.click(screen.getByRole('button', { name: /novo orçamento/i }))
 
     const card = screen.getByRole('heading', { name: 'Meu orçamento' }).closest('.group') as HTMLElement
-    expect(within(card).getByText('Em uso nos orçamentos')).toBeInTheDocument()
+    expect(within(card).getByText('Em uso')).toBeInTheDocument()
 
     await user.click(screen.getAllByRole('button', { name: /salvar alterações/i })[0])
     await waitFor(() => expect(screen.getByText('Alterações salvas')).toBeInTheDocument(), { timeout: 2000 })
-    const saved = db.documentConfig as { defaults: { orcamento: string }; templates: Array<{ id: string; name: string }> }
+    const saved = db.documentConfig as { defaults: { documento: string }; templates: Array<{ id: string; name: string }> }
     const mine = saved.templates.find((t) => t.name === 'Meu orçamento')
     expect(mine).toBeTruthy()
-    expect(saved.defaults.orcamento).toBe(mine!.id)
+    expect(saved.defaults.documento).toBe(mine!.id)
   })
 })

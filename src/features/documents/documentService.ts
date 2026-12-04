@@ -8,7 +8,7 @@ type ApiConfig = Omit<DocumentConfig, 'selectedId'> & { isDefault?: boolean }
 function fromApi(c: ApiConfig, selectedId?: string): DocumentConfig {
   const { branding, settings, templates, defaults } = c
   const keep = selectedId && templates.some((t) => t.id === selectedId)
-  return { branding, settings, templates, defaults, selectedId: keep ? selectedId : defaults.orcamento }
+  return { branding, settings, templates, defaults, selectedId: keep ? selectedId : defaults.documento }
 }
 
 export const documentService = {
